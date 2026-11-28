@@ -1,15 +1,16 @@
 eiyomi
 Copyright 2026 manju summoner
 
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+Licensed under the Apache License, Version 2.0 (see LICENSE), except the
+files in data, which are licensed under the MIT License (see data/LICENSE).
 eiyomi was first developed in tiny-voca-ja, by the same author.
 
 src/eiyomi/table.tsv and src/eiyomi/joint.tsv are derived from
 kanalizer-dataset (https://huggingface.co/datasets/VOICEVOX/kanalizer-dataset):
 they were extracted by tools/eiyomi/extract.py and tools/eiyomi/train_joint.py
 from the words of the dataset, with katakana readings rewritten by Claude
-(Anthropic) following a written reading policy; the dataset's own readings were
-used only to compare against.
+(Anthropic) following a written reading policy (data/dataset_relabeled.jsonl,
+data/guide.md); the dataset's own readings were used only to compare against.
 kanalizer-dataset is licensed under the MIT License:
 
   MIT License

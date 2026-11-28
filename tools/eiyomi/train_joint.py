@@ -9,9 +9,9 @@ Usage: python tools/eiyomi/train_joint.py DATASET.jsonl [--out src/eiyomi/joint.
        [--exclude WORDS.tsv]  (leave out the words in the first column, e.g. the loanword list)
        [--readings TEXT]  (where the readings come from, for the file header)
 The bundled model is trained on all the words of kanalizer-dataset with readings
-rewritten by Claude (dataset_relabeled.jsonl, not included; see NOTICE; SHA-256
+rewritten by Claude (data/dataset_relabeled.jsonl; see data/README.md; SHA-256
 4a3db0c75ec8743961ade1e0087a2ef4612d092714a2f274aec23c612b41abe8):
-    python tools/eiyomi/train_joint.py dataset_relabeled.jsonl --readings "readings rewritten by Claude"
+    python tools/eiyomi/train_joint.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
 To measure on the dev / held-out splits, train a model on SPLIT_DIR/train.jsonl instead.
 """
 import argparse

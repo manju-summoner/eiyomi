@@ -4,5 +4,5 @@ __pycache__/
 build/
 dist/
 .venv/
-# Research notes and data (not published)
+# Research notes (not published; the published data is in data)
 notes/

@@ -1,0 +1,2 @@
+# Keep the data byte for byte (data/README.md gives the SHA-256 of dataset_relabeled.jsonl).
+data/** -text

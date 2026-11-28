@@ -55,8 +55,13 @@ python -m unittest tests.test_eiyomi
 | `split.py` | データセットを train / dev / held-out に分ける |
 | `evaluate.py` | データセットの分割と外来語の一覧（`tools/eiyomi/loanwords.tsv`）での一致率の測定 |
 
-学習データ（読みを書き直した kanalizer-dataset）は、まだこのリポジトリに含めていない。
+学習データ（読みを書き直した kanalizer-dataset）と、読みを測るのに使った語の一覧は `data` にある（[data/README.md](data/README.md)）。
+
+```
+python tools/eiyomi/train_joint.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
+python tools/eiyomi/extract.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
+```
 
 ## ライセンス
 
-Apache License 2.0（[LICENSE](LICENSE)）。モデルと表の元にした kanalizer-dataset は MIT License（[NOTICE](NOTICE)）。
+Apache License 2.0（[LICENSE](LICENSE)）。モデルと表の元にした kanalizer-dataset は MIT License（[NOTICE](NOTICE)）。`data` のデータは MIT License（[data/LICENSE](data/LICENSE)）。
