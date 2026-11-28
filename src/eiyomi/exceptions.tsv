@@ -1,0 +1,692 @@
+# Words that the rules do not read in the established way.
+# The readings are written by hand (established loanword spellings and the
+# usual katakana of English function words); none is taken from kanalizer-dataset.
+# "common word" rows are frequent English words that eiyomi misread, found by
+# measuring on a general-service word list (NGSL 1.2, which is not included here);
+# their readings are written by hand as well. "common word form" rows are irregular
+# forms of such words (does, those) and forms of words in this dictionary that the
+# regular endings below do not give, or are not used for because the rules alone do not
+# read the form as the word plus the ending (worried, exercises), and "contraction" rows
+# words with an apostrophe. "technical term" rows are words common in software text
+# that eiyomi misread, found by measuring on a hand-written list of about 470 such
+# words (not included), and forms of them; their readings are written by hand as well.
+# "software name" rows are names of programming languages, software and services, in
+# the katakana usual for them in Japanese text, written by hand; "technical term" rows
+# also include acronyms in camel case (IoT). read_word reads the words of both as a whole
+# also in camel case (GitLab, IoT), not those of other rows (NoBody is no body). These
+# rows were found by measuring on a hand-written list of about 280 such names and
+# acronyms (not included). Rows flagged "capitals" are read from the dictionary also in
+# capitals throughout (JSON), where other words are acronyms read letter by letter (IT, US).
+# A word that is not in this dictionary but is a word of it plus a regular ending
+# (responds, persuading, scanned; see suffixes.py) is read as that word plus the
+# ending, except after function words, numbers, contractions and rows flagged
+# "no endings": function words among the "common word" rows (she, as: weed is not
+# we + ed), homographs whose forms come from the other word (deserted is from the verb
+# desert, not デザート), loanword spellings unlike the English word (テーマ) and
+# irregular forms.
+# Columns: word<TAB>kana<TAB>note<TAB>flags (flags: "no endings", "capitals" or both,
+# written "no endings, capitals")
+word	kana	note	flags
+a	ア	function word
+an	アン	function word
+the	ザ	function word
+of	オブ	function word
+to	トゥー	function word
+you	ユー	function word
+your	ユア	function word
+are	アー	function word
+is	イズ	function word
+was	ワズ	function word
+one	ワン	number
+two	ツー	number
+four	フォー	number
+eight	エイト	number
+radio	ラジオ	established loanword
+image	イメージ	established loanword
+coffee	コーヒー	established loanword
+sandwich	サンドイッチ	established loanword
+restaurant	レストラン	established loanword
+digital	デジタル	established loanword
+button	ボタン	established loanword
+channel	チャンネル	established loanword
+tunnel	トンネル	established loanword
+boy	ボーイ	established loanword
+wheel	ホイール	established loanword
+pizza	ピザ	established loanword
+text	テキスト	established loanword
+credit	クレジット	established loanword
+salmon	サーモン	established loanword
+studio	スタジオ	established loanword
+plastic	プラスチック	established loanword
+phone	フォン	established loanword
+orange	オレンジ	established loanword
+taxi	タクシー	established loanword
+table	テーブル	established loanword
+story	ストーリー	established loanword
+soccer	サッカー	established loanword
+captain	キャプテン	established loanword
+idea	アイデア	established loanword
+information	インフォメーション	established loanword
+baby	ベビー	established loanword
+hockey	ホッケー	established loanword
+tea	ティー	established loanword
+campus	キャンパス	established loanword
+basic	ベーシック	established loanword
+piano	ピアノ	established loanword
+manager	マネージャー	established loanword
+cake	ケーキ	established loanword
+machine	マシン	established loanword
+white	ホワイト	established loanword
+kitchen	キッチン	established loanword
+don't	ドント	contraction
+can't	キャント	contraction
+won't	ウォント	contraction
+ain't	エイント	contraction
+shan't	シャント	contraction
+didn't	ディドント	contraction
+you're	ユア	contraction
+we're	ウィア	contraction
+they're	ゼア	contraction
+o'clock	オクロック	contraction
+have	ハブ	common word
+they	ゼイ	common word	no endings
+that	ザット	common word	no endings
+this	ディス	common word	no endings
+i	アイ	common word	no endings
+do	ドゥー	common word
+as	アズ	common word	no endings
+or	オア	common word	no endings
+would	ウッド	common word	no endings
+can	キャン	common word
+who	フー	common word	no endings
+could	クッド	common word	no endings
+than	ザン	common word	no endings
+also	オールソー	common word	no endings
+into	イントゥー	common word	no endings
+most	モースト	common word
+should	シュッド	common word	no endings
+much	マッチ	common word	no endings
+mean	ミーン	common word
+even	イーブン	common word
+many	メニー	common word	no endings
+such	サッチ	common word	no endings
+company	カンパニー	common word
+between	ビトウィーン	common word	no endings
+too	トゥー	common word	no endings
+great	グレート	common word
+hear	ヒア	common word
+every	エブリー	common word	no endings
+during	デュアリング	common word	no endings
+area	エリア	common word
+business	ビジネス	common word
+though	ゾー	common word	no endings
+yes	イエス	common word	no endings
+happen	ハプン	common word
+lead	リード	common word
+today	トゥデイ	common word
+student	スチューデント	common word
+once	ワンス	common word	no endings
+able	エイブル	common word
+present	プレゼント	common word
+quite	クワイト	common word	no endings
+although	オールゾー	common word	no endings
+often	オフン	common word	no endings
+rather	ラザー	common word	no endings
+together	トゥギャザー	common word
+parent	ペアレント	common word
+already	オールレディー	common word	no endings
+lose	ルーズ	common word
+almost	オールモスト	common word	no endings
+allow	アラウ	common word
+nothing	ナッシング	common word	no endings
+matter	マター	common word
+language	ランゲージ	common word
+minute	ミニット	common word	no endings
+among	アマング	common word	no endings
+period	ピリオド	common word
+receive	レシーブ	common word
+moment	モーメント	common word
+toward	トゥワード	common word	no endings
+perhaps	パハップス	common word	no endings
+someone	サムワン	common word	no endings
+above	アバブ	common word	no endings
+choose	チューズ	common word
+certain	サーテン	common word
+maybe	メイビー	common word	no endings
+else	エルス	common word	no endings
+themselves	ゼムセルブズ	common word	no endings
+finally	ファイナリー	common word
+therefore	ゼアフォー	common word	no endings
+certainly	サートンリー	common word
+itself	イットセルフ	common word	no endings
+news	ニュース	common word
+society	ソサエティー	common word
+listen	リッスン	common word
+upon	アポン	common word	no endings
+patient	ペイシェント	common word
+century	センチュリー	common word
+compare	コンペア	common word
+employee	エンプロイー	common word
+simply	シンプリー	common word
+recently	リーセントリー	common word
+recent	リーセント	common word
+campaign	キャンペーン	common word
+private	プライベート	common word
+everyone	エブリワン	common word	no endings
+worry	ウォーリー	common word
+represent	レプリゼント	common word
+notice	ノーティス	common word
+whatever	ワットエバー	common word	no endings
+growth	グロース	common word
+evening	イブニング	common word
+son	サン	common word
+medium	ミディアム	common word
+average	アベレージ	common word
+character	キャラクター	common word
+behavior	ビヘイビア	common word
+series	シリーズ	common word
+tomorrow	トゥモロー	common word
+director	ディレクター	common word
+tree	ツリー	common word
+argue	アーギュー	common word
+prove	プルーブ	common word
+anyone	エニワン	common word	no endings
+below	ビロー	common word	no endings
+despite	ディスパイト	common word	no endings
+interview	インタビュー	common word
+release	リリース	common word
+beautiful	ビューティフル	common word
+serious	シリアス	common word
+degree	ディグリー	common word
+conference	カンファレンス	common word
+yourself	ユアセルフ	common word	no endings
+beyond	ビヨンド	common word	no endings
+promise	プロミス	common word
+basis	ベーシス	common word
+author	オーサー	common word
+male	メール	common word	no endings
+exercise	エクササイズ	common word
+previous	プリビアス	common word
+okay	オーケー	common word
+everybody	エブリバディー	common word	no endings
+weekend	ウィークエンド	common word
+direction	ディレクション	common word
+variety	バラエティー	common word
+female	フィーメール	common word
+nor	ノア	common word	no endings
+dollar	ドル	common word	no endings
+yeah	イエー	common word	no endings
+conversation	カンバセーション	common word
+somebody	サムバディー	common word	no endings
+magazine	マガジン	common word
+immediately	イミディエトリー	common word
+suddenly	サドンリー	common word
+favorite	フェイバリット	common word
+none	ナン	common word	no endings
+budget	バジェット	common word
+famous	フェイマス	common word
+committee	コミッティー	common word
+trial	トライアル	common word
+equipment	イクイップメント	common word
+executive	エグゼクティブ	common word
+principle	プリンシプル	common word
+wonderful	ワンダフル	common word
+tour	ツアー	common word
+leg	レッグ	common word
+nobody	ノーバディー	common word	no endings
+reply	リプライ	common word
+status	ステータス	common word
+decade	ディケード	common word
+launch	ローンチ	common word
+warn	ウォーン	common word
+excite	エキサイト	common word
+expert	エキスパート	common word
+email	イーメール	common word
+presence	プレゼンス	common word
+secretary	セクレタリー	common word
+nuclear	ニュークリア	common word
+emerge	イマージ	common word
+technique	テクニック	common word
+consequence	コンシクエンス	common word
+busy	ビジー	common word
+lesson	レッスン	common word
+adopt	アダプト	common word
+unfortunately	アンフォーチュネトリー	common word
+mostly	モーストリー	common word
+pop	ポップ	common word
+powerful	パワフル	common word
+crisis	クライシス	common word
+twice	トワイス	common word
+insurance	インシュアランス	common word
+somewhere	サムウェア	common word	no endings
+relatively	レラティブリー	common word
+enable	イネーブル	common word
+whereas	ウェアラズ	common word	no endings
+opposite	オポジット	common word
+soldier	ソルジャー	common word
+comfortable	コンフォータブル	common word
+museum	ミュージアム	common word
+moreover	モアオーバー	common word	no endings
+onto	オントゥー	common word	no endings
+vehicle	ビークル	common word
+tonight	トゥナイト	common word
+deny	ディナイ	common word
+anybody	エニバディー	common word	no endings
+climb	クライム	common word
+ignore	イグノア	common word
+troop	トループ	common word
+tough	タフ	common word
+representative	レプリゼンタティブ	common word
+ought	オート	common word	no endings
+component	コンポーネント	common word
+lawyer	ロイヤー	common word
+explore	エクスプロア	common word
+necessarily	ネセサリリー	common word
+device	デバイス	common word
+graduate	グラジュエート	common word
+nevertheless	ネバーザレス	common word	no endings
+previously	プリビアスリー	common word
+guarantee	ギャランティー	common word
+theme	テーマ	common word	no endings
+characteristic	キャラクタリスティック	common word
+rely	リライ	common word
+seriously	シリアスリー	common word
+instrument	インストルメント	common word
+fuel	フューエル	common word
+sexual	セクシュアル	common word
+ourselves	アワセルブズ	common word	no endings
+conservative	コンサバティブ	common word
+debt	デット	common word
+arise	アライズ	common word
+declare	デクレア	common word
+tiny	タイニー	common word
+native	ネイティブ	common word
+ear	イヤー	common word
+somewhat	サムワット	common word
+presentation	プレゼンテーション	common word
+bore	ボア	common word
+sad	サッド	common word
+unable	アンエイブル	common word
+column	コラム	common word
+ancient	エンシェント	common word
+mobile	モバイル	common word
+acknowledge	アクノレッジ	common word
+dozen	ダズン	common word
+alive	アライブ	common word
+enormous	イノーマス	common word
+prior	プライア	common word
+stable	ステーブル	common word
+merely	ミアリー	common word
+injury	インジャリー	common word
+exhibition	エキシビション	common word
+immediate	イミディエート	common word
+breakfast	ブレックファスト	common word
+hi	ハイ	common word	no endings
+existence	イグジステンス	common word
+elsewhere	エルスウェア	common word	no endings
+initiative	イニシアチブ	common word
+diet	ダイエット	common word
+passage	パッセージ	common word
+observation	オブザベーション	common word
+deserve	ディザーブ	common word
+unusual	アンユージュアル	common word
+educational	エデュケーショナル	common word
+nearby	ニアバイ	common word
+valuable	バリュアブル	common word
+approximately	アプロキシメトリー	common word
+excuse	エクスキューズ	common word
+beauty	ビューティー	common word
+occupy	オキュパイ	common word
+sudden	サドン	common word
+comfort	コンフォート	common word
+severe	シビア	common word
+gene	ジーン	common word
+criteria	クライテリア	common word
+primarily	プライマリリー	common word
+sequence	シーケンス	common word
+rural	ルーラル	common word
+protein	プロテイン	common word
+derive	ディライブ	common word
+minority	マイノリティー	common word
+fault	フォールト	common word
+supplier	サプライヤー	common word
+laughter	ラフター	common word
+representation	レプリゼンテーション	common word
+agenda	アジェンダ	common word
+wire	ワイヤー	common word
+framework	フレームワーク	common word
+elderly	エルダリー	common word
+virtually	バーチャリー	common word
+recruit	リクルート	common word
+false	フォールス	common word
+routine	ルーティン	common word
+stare	ステア	common word
+hero	ヒーロー	common word
+devote	ディボート	common word
+vital	バイタル	common word
+underlie	アンダーライ	common word
+muscle	マッスル	common word
+ratio	レシオ	common word
+loose	ルーズ	common word	no endings
+evil	イービル	common word
+frighten	フライトゥン	common word
+nowadays	ナウアデイズ	common word
+alcohol	アルコール	common word
+giant	ジャイアント	common word
+interpret	インタープリット	common word
+smooth	スムーズ	common word
+exam	エグザム	common word
+ally	アライ	common word
+quantity	クオンティティー	common word
+briefly	ブリーフリー	common word
+poverty	ポバティー	common word
+occasionally	オケージョナリー	common word
+characterize	キャラクタライズ	common word
+anxiety	アンザイエティー	common word
+teenager	ティーンエイジャー	common word
+surgery	サージェリー	common word
+adequate	アデクエート	common word
+cousin	カズン	common word
+stupid	スチューピッド	common word
+preference	プリファレンス	common word
+beneath	ビニース	common word	no endings
+opponent	オポーネント	common word
+capability	ケイパビリティー	common word
+rid	リッド	common word
+greatly	グレートリー	common word
+awareness	アウェアネス	common word
+measurement	メジャーメント	common word
+depress	ディプレス	common word
+privilege	プリビレッジ	common word
+motivate	モチベート	common word
+accomplish	アカンプリッシュ	common word
+gallery	ギャラリー	common word
+govern	ガバン	common word
+equation	イクエーション	common word
+forever	フォーエバー	common word
+clothing	クロージング	common word
+evolve	イボルブ	common word
+wooden	ウドゥン	common word
+tale	テイル	common word
+maintenance	メンテナンス	common word
+consequently	コンシクエントリー	common word
+strengthen	ストレングスン	common word
+whilst	ワイルスト	common word	no endings
+inquiry	インクワイアリー	common word
+humor	ユーモア	common word
+mere	ミア	common word
+menu	メニュー	common word
+species	スピーシーズ	common word
+presumably	プリズーマブリー	common word
+cooperation	コーオペレーション	common word
+scan	スキャン	common word
+potato	ポテト	common word
+tissue	ティッシュ	common word
+motivation	モチベーション	common word
+nowhere	ノーウェア	common word	no endings
+complexity	コンプレキシティー	common word
+bias	バイアス	common word
+envelope	エンベロープ	common word
+luxury	ラグジュアリー	common word
+wherever	ウェアエバー	common word	no endings
+anxious	アンクシャス	common word
+altogether	オールトゥギャザー	common word	no endings
+liquid	リキッド	common word
+reckon	レコン	common word
+storage	ストレージ	common word
+precise	プリサイス	common word
+uncertainty	アンサーテンティー	common word
+refugee	レフュジー	common word
+tongue	タング	common word
+curtain	カーテン	common word
+mayor	メイヤー	common word
+aunt	アント	common word
+tournament	トーナメント	common word
+solar	ソーラー	common word
+noun	ナウン	common word
+alright	オールライト	common word
+hello	ハロー	common word	no endings
+does	ダズ	common word form	no endings
+did	ディッド	common word form	no endings
+done	ダン	common word form	no endings
+doing	ドゥーイング	common word form
+has	ハズ	common word form	no endings
+had	ハッド	common word form	no endings
+having	ハビング	common word form
+being	ビーイング	common word form
+were	ワー	common word form	no endings
+said	セッド	common word form	no endings
+says	セズ	common word form	no endings
+his	ヒズ	common word form	no endings
+them	ゼム	common word form	no endings
+their	ゼア	common word form	no endings
+theirs	ゼアズ	common word form	no endings
+these	ジーズ	common word form	no endings
+those	ゾーズ	common word form	no endings
+us	アス	common word form	no endings
+children	チルドレン	common word form	no endings
+women	ウィメン	common word form	no endings
+mice	マイス	common word form	no endings
+meant	メント	common word form	no endings
+chosen	チョーズン	common word form	no endings
+driven	ドリブン	common word form	no endings
+eaten	イートゥン	common word form	no endings
+fallen	フォールン	common word form	no endings
+taken	テイクン	common word form	no endings
+began	ビギャン	common word form	no endings
+begun	ビガン	common word form	no endings
+sang	サング	common word form	no endings
+won	ワン	common word form	no endings
+lost	ロスト	common word form	no endings
+tuning	チューニング	common word form
+existent	イグジステント	common word form
+developmental	デベロップメンタル	common word form
+exhibitor	エキシビター	common word form
+appreciation	アプリシエーション	common word form
+directive	ディレクティブ	common word form
+responsive	レスポンシブ	common word form
+thusly	ザスリー	common word form
+alleging	アレッジング	common word form
+tunneling	トンネリング	common word form
+pianos	ピアノズ	common word form
+loses	ルージズ	common word form
+worried	ウォーリード	common word form
+worries	ウォーリーズ	common word form
+exercising	エクササイジング	common word form
+exercises	エクササイジズ	common word form
+wiring	ワイヤリング	common word form
+vitality	バイタリティー	common word form
+biases	バイアシズ	common word form
+aunts	アンツ	common word form
+destroying	デストロイング	common word form
+threatening	スレッテニング	common word form
+be	ビー	common word	no endings
+he	ヒー	common word	no endings
+she	シー	common word	no endings
+we	ウィー	common word	no endings
+go	ゴー	common word
+no	ノー	common word	no endings
+so	ソー	common word	no endings
+me	ミー	common word	no endings
+not	ノット	common word	no endings
+both	ボース	common word	no endings
+another	アナザー	common word	no endings
+always	オールウェイズ	common word	no endings
+without	ウィズアウト	common word	no endings
+within	ウィズイン	common word	no endings
+develop	デベロップ	common word
+development	デベロップメント	common word
+exist	イグジスト	common word
+police	ポリス	common word
+foreign	フォーリン	common word
+contain	コンテイン	common word
+container	コンテナー	common word
+purchase	パーチェス	common word
+hang	ハング	common word
+tool	ツール	common word
+appreciate	アプリシエイト	common word
+hire	ハイアー	common word
+latter	ラター	common word
+frequently	フリークエントリー	common word
+exhibit	エキシビット	common word
+welfare	ウェルフェア	common word
+persuade	パースエード	common word
+frequency	フリークエンシー	common word
+edit	エディット	common word
+formation	フォーメーション	common word
+barrier	バリア	common word
+frequent	フリークエント	common word
+alongside	アロングサイド	common word
+want	ウォント	common word
+find	ファインド	common word
+any	エニー	common word	no endings
+response	レスポンス	common word
+various	バリアス	common word
+thus	ザス	common word	no endings
+direct	ダイレクト	common word
+indicate	インディケート	common word
+responsibility	レスポンシビリティー	common word
+directly	ダイレクトリー	common word
+responsible	レスポンシブル	common word
+relative	レラティブ	common word
+alternative	オルタナティブ	common word
+respond	レスポンド	common word
+failure	フェイラー	common word
+desire	デザイア	common word
+basically	ベーシカリー	common word
+destroy	デストロイ	common word
+temperature	テンペラチャー	common word
+capacity	キャパシティー	common word
+relevant	レレバント	common word
+literature	リテラチャー	common word
+threaten	スレッテン	common word
+dad	ダッド	common word
+settlement	セトルメント	common word
+imply	インプライ	common word
+emergency	エマージェンシー	common word
+depression	デプレッション	common word
+pour	ポア	common word
+evaluate	エバリュエート	common word
+western	ウェスタン	common word
+vice	バイス	common word
+desert	デザート	common word	no endings
+resistance	レジスタンス	common word
+eastern	イースタン	common word
+resist	レジスト	common word
+absolute	アブソリュート	common word
+ruin	ルイン	common word
+evaluation	エバリュエーション	common word
+entertain	エンターテイン	common word
+exceed	エクシード	common word
+allege	アレッジ	common word
+indication	インディケーション	common word
+destruction	デストラクション	common word
+cough	コフ	common word
+alias	エイリアス	technical term
+analytics	アナリティクス	technical term
+backend	バックエンド	technical term
+bandwidth	バンドウィズ	technical term
+boolean	ブーリアン	technical term
+content	コンテンツ	technical term	no endings
+cursor	カーソル	technical term
+daemon	デーモン	technical term
+debug	デバッグ	technical term
+decrypt	デクリプト	technical term
+delete	デリート	technical term
+deploy	デプロイ	technical term
+disable	ディセーブル	technical term
+emit	エミット	technical term
+enum	イーナム	technical term
+example	エグザンプル	technical term
+execute	エグゼキュート	technical term
+exit	エグジット	technical term
+flag	フラグ	technical term
+font	フォント	technical term
+hidden	ヒドゥン	technical term	no endings
+login	ログイン	technical term
+query	クエリー	technical term
+redo	リドゥ	technical term
+refactor	リファクター	technical term
+regex	レジェックス	technical term
+report	レポート	technical term
+retry	リトライ	technical term
+save	セーブ	technical term
+setup	セットアップ	technical term
+undo	アンドゥ	technical term
+virtual	バーチャル	technical term
+exited	エグジッテッド	technical term
+exiting	エグジッティング	technical term
+retries	リトライズ	technical term
+retrying	リトライイング	technical term
+retried	リトライド	technical term
+flags	フラグズ	technical term
+aliases	エイリアシズ	technical term
+executable	エグゼキュータブル	technical term
+saving	セービング	technical term
+undone	アンダン	technical term	no endings
+execution	エグゼキューション	technical term
+executor	エグゼキューター	technical term
+querying	クエリーイング	technical term
+aliased	エイリアスト	technical term
+regexes	レジェックシズ	technical term
+redone	リダン	technical term	no endings
+undoes	アンダズ	technical term	no endings
+decryption	デクリプション	technical term
+bandwidths	バンドウィズス	technical term
+logged	ログド	technical term
+iot	アイオーティー	technical term
+python	パイソン	software name
+kubernetes	クバネティス	software name
+erlang	アーラン	software name
+elixir	エリクサー	software name
+ocaml	オーキャムル	software name
+delphi	デルファイ	software name
+ubuntu	ウブントゥ	software name
+gentoo	ジェンツー	software name
+gitlab	ギットラボ	software name
+nginx	エンジンエックス	software name	capitals
+redis	レディス	software name
+postgresql	ポストグレスキューエル	software name
+elasticsearch	エラスティックサーチ	software name
+jupyter	ジュピター	software name
+scipy	サイパイ	software name
+pandas	パンダス	software name
+tensorflow	テンソルフロー	software name
+svelte	スベルト	software name
+deno	ディーノ	software name
+vite	ビート	software name
+godot	ゴドー	software name
+gradle	グレードル	software name
+xcode	エックスコード	software name
+eclipse	エクリプス	software name
+qiita	キータ	software name
+azure	アジュール	software name
+vercel	バーセル	software name
+nvidia	エヌビディア	software name	capitals
+anthropic	アンソロピック	software name
+arduino	アルドゥイーノ	software name
+wireshark	ワイヤーシャーク	software name
+pytest	パイテスト	software name
+homebrew	ホームブルー	software name
+twitch	ツイッチ	software name
+uber	ウーバー	software name
+huawei	ファーウェイ	software name
+kerberos	ケルベロス	software name
+wget	ダブリューゲット	software name
+sudo	スードゥー	software name
+saas	サース	technical term
+paas	パース	technical term
+iaas	イアース	technical term
+oauth	オーオース	technical term
+ajax	エイジャックス	technical term	capitals
+json	ジェイソン	technical term	capitals
+yaml	ヤムル	technical term	capitals
+toml	トムル	technical term	capitals
+cuda	クーダ	technical term	capitals
+crud	クラッド	technical term	capitals
+soap	ソープ	technical term	capitals
+rest	レスト	technical term	capitals
+sim	シム	technical term	capitals
+https	エイチティーティーピーエス	technical term
+ftps	エフティーピーエス	technical term
+restful	レストフル	technical term

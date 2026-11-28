@@ -1,0 +1,199 @@
+# Loanwords with an established katakana spelling, for measuring eiyomi.
+# Written by hand from general knowledge of Japanese loanword spelling,
+# before looking at eiyomi's output or at the rows of kanalizer-dataset.
+# The spellings have not been checked against a dictionary.
+# Where a word has spelling variants, "kana" has the form common in general
+# Japanese text and "note" names the variant (the variant policy is decided later).
+# "不規則" marks spellings that rules are not expected to produce.
+# Columns: word<TAB>kana<TAB>note
+word	kana	note
+computer	コンピューター	揺れ: コンピュータ
+radio	ラジオ	不規則
+station	ステーション
+image	イメージ	不規則
+television	テレビジョン
+video	ビデオ	揺れ: ヴィデオ
+music	ミュージック
+piano	ピアノ
+guitar	ギター
+orange	オレンジ
+lemon	レモン
+coffee	コーヒー	不規則
+cake	ケーキ
+juice	ジュース
+cheese	チーズ
+chocolate	チョコレート
+sandwich	サンドイッチ	不規則
+restaurant	レストラン	不規則
+taxi	タクシー
+game	ゲーム
+team	チーム
+ticket	チケット
+party	パーティー	揺れ: パーティ
+table	テーブル
+chair	チェア	揺れ: チェアー
+door	ドア
+window	ウィンドウ	揺れ: ウインドウ
+money	マネー
+data	データ
+server	サーバー	揺れ: サーバ
+service	サービス
+internet	インターネット
+fashion	ファッション
+design	デザイン
+color	カラー
+white	ホワイト
+project	プロジェクト
+manager	マネージャー	揺れ: マネジャー
+school	スクール
+page	ページ
+note	ノート
+paper	ペーパー
+message	メッセージ
+story	ストーリー
+stage	ステージ
+soccer	サッカー
+box	ボックス
+shirt	シャツ
+jacket	ジャケット
+house	ハウス
+home	ホーム
+center	センター
+city	シティー	揺れ: シティ
+bridge	ブリッジ
+building	ビルディング
+market	マーケット
+sale	セール
+change	チェンジ
+check	チェック
+cancel	キャンセル
+level	レベル	揺れ: レヴェル
+love	ラブ	揺れ: ラヴ
+happy	ハッピー
+magic	マジック
+rain	レイン
+snow	スノー
+water	ウォーター
+cat	キャット
+dog	ドッグ
+robot	ロボット
+machine	マシン
+engine	エンジン
+doctor	ドクター
+teacher	ティーチャー
+captain	キャプテン
+queen	クイーン
+quiz	クイズ
+question	クエスチョン
+idea	アイデア	揺れ: アイディア
+picture	ピクチャー
+culture	カルチャー
+nature	ネイチャー
+future	フューチャー
+digital	デジタル	不規則
+version	バージョン	揺れ: ヴァージョン
+action	アクション
+communication	コミュニケーション
+information	インフォメーション
+technology	テクノロジー
+science	サイエンス
+software	ソフトウェア
+keyboard	キーボード
+folder	フォルダー	揺れ: フォルダ
+button	ボタン	不規則
+memory	メモリー	揺れ: メモリ
+user	ユーザー	揺れ: ユーザ
+password	パスワード
+security	セキュリティー	揺れ: セキュリティ
+travel	トラベル	揺れ: トラヴェル
+channel	チャンネル	不規則
+tunnel	トンネル	不規則
+career	キャリア
+drive	ドライブ	揺れ: ドライヴ
+baby	ベビー	揺れ: ベイビー
+lady	レディー	揺れ: レディ
+cookie	クッキー
+pocket	ポケット
+gym	ジム
+sign	サイン
+knife	ナイフ
+catch	キャッチ
+watch	ウォッチ
+kitchen	キッチン
+edge	エッジ
+cute	キュート
+tube	チューブ
+rule	ルール
+unit	ユニット
+boat	ボート
+food	フード
+out	アウト
+coin	コイン
+boy	ボーイ	不規則
+auto	オート
+sauce	ソース
+new	ニュー
+hockey	ホッケー
+tea	ティー
+cream	クリーム
+head	ヘッド
+car	カー
+heart	ハート
+bird	バード
+girl	ガール
+first	ファースト
+short	ショート
+horse	ホース
+care	ケア
+share	シェア
+hair	ヘア
+air	エア
+clear	クリア
+wheel	ホイール	不規則
+think	シンク
+three	スリー
+mother	マザー
+jazz	ジャズ
+pizza	ピザ	不規則
+zero	ゼロ
+yes	イエス
+yellow	イエロー
+young	ヤング
+text	テキスト	不規則
+mix	ミックス
+ink	インク
+long	ロング
+ring	リング
+single	シングル
+camp	キャンプ
+jump	ジャンプ
+film	フィルム
+help	ヘルプ
+summer	サマー
+dinner	ディナー
+puzzle	パズル
+basket	バスケット
+planet	プラネット
+secret	シークレット
+credit	クレジット	不規則
+melon	メロン
+salmon	サーモン	不規則
+hamburger	ハンバーガー
+elevator	エレベーター
+calendar	カレンダー
+animation	アニメーション
+studio	スタジオ	不規則
+audio	オーディオ
+bonus	ボーナス
+campus	キャンパス
+active	アクティブ	揺れ: アクティヴ
+positive	ポジティブ	揺れ: ポジティヴ
+creative	クリエイティブ	揺れ: クリエイティヴ
+public	パブリック
+classic	クラシック
+plastic	プラスチック	不規則
+basic	ベーシック
+national	ナショナル
+final	ファイナル
+local	ローカル
+total	トータル
