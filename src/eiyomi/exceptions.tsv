@@ -8,14 +8,14 @@
 # regular endings below do not give, or are not used for because the rules alone do not
 # read the form as the word plus the ending (worried, exercises), and "contraction" rows
 # words with an apostrophe. "technical term" rows are words common in software text
-# that eiyomi misread, found by measuring on a hand-written list of about 470 such
-# words (not included), and forms of them; their readings are written by hand as well.
+# that eiyomi misread, found by measuring on a list of 468 such words with readings
+# written by Claude (data/eval/tech.tsv), and forms of them; their readings are written by hand as well.
 # "software name" rows are names of programming languages, software and services, in
 # the katakana usual for them in Japanese text, written by hand; "technical term" rows
 # also include acronyms in camel case (IoT). read_word reads the words of both as a whole
 # also in camel case (GitLab, IoT), not those of other rows (NoBody is no body). These
-# rows were found by measuring on a hand-written list of about 280 such names and
-# acronyms (not included). Rows flagged "capitals" are read from the dictionary also in
+# rows were found by measuring on a list of 281 such names and acronyms with
+# readings written by Claude (data/eval/it.tsv). Rows flagged "capitals" are read from the dictionary also in
 # capitals throughout (JSON), where other words are acronyms read letter by letter (IT, US).
 # A word that is not in this dictionary but is a word of it plus a regular ending
 # (responds, persuading, scanned; see suffixes.py) is read as that word plus the

@@ -4,7 +4,7 @@
 
 - 綴りを日本語の音の単位に直接変換する。英語の音素は経由しない
 - 変換は、graphone の 4-gram モデル（Bisani & Ney 2008 の論文から実装）、定着した表記に合わせる手書きの上書きのルール、例外辞書（`src/eiyomi/exceptions.tsv`）の組み合わせ
-- モデルと表は kanalizer-dataset の語に、読みを書き直したデータから作った（[NOTICE](NOTICE)）
+- モデルと表は kanalizer-dataset の語に、Claude（Anthropic の LLM）が読みを書き直したデータから作った（[data](data/README.md)・[NOTICE](NOTICE)）。人が全部の読みを確かめたわけではない
 - tiny-voca-ja（日本語の TTS）で、Open JTalk の辞書に無い英単語を読むのに使っている
 
 ## 使い方
