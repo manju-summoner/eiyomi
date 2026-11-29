@@ -27,7 +27,7 @@ eiyomi.is_title("Mr.")               # True（read_word が敬称・略語とし
 
 ## C# 版
 
-`csharp/Eiyomi` は読みの部分（学習は含まない）を C# に移したライブラリ（.NET 11、依存ライブラリなし）で、Python 版と同じ読みを返す。モデルと例外辞書は Python 版と同じ `src/eiyomi/joint.tsv`・`exceptions.tsv` を DLL に埋め込む。
+`csharp/Eiyomi` は読みの部分（学習は含みません）を C# に移したライブラリ（.NET 11、依存ライブラリなし）で、Python 版と同じ読みを返します。モデルと例外辞書は、Python 版と同じ `src/eiyomi/joint.tsv`・`exceptions.tsv` を DLL に埋め込みます。
 
 ```csharp
 using Eiyomi;
@@ -42,18 +42,18 @@ EiyomiReader.SpellLetters("HTML");         // "エイチティーエムエル"
 EiyomiReader.IsTitle("Mr.");               // true
 ```
 
-- Python 版で `ValueError` になる入力は `ArgumentException`、null は `ArgumentNullException` になる
-- モデルは最初に読むときに読み込む（約 0.3 秒）。`EiyomiReader.Preload()` で先に読み込める
-- どのメソッドも複数のスレッドから呼んでよい
-- ビルドすると、出力フォルダーの `licenses/eiyomi` に `LICENSE` と `NOTICE` が入る（DLL に埋め込んだモデルは kanalizer-dataset から作ったもので、MIT License の表示が要るため）
+- Python 版で `ValueError` になる入力は `ArgumentException`、null は `ArgumentNullException` になります
+- モデルは最初に読むときに読み込みます（約 0.3 秒）。`EiyomiReader.Preload()` で先に読み込めます
+- どのメソッドも複数のスレッドから呼べます
+- ビルドすると、出力フォルダーの `licenses/eiyomi` に `LICENSE` と `NOTICE` が入ります（DLL に埋め込んだモデルは kanalizer-dataset から作ったもので、MIT License の表示が要るためです）
 
-テストは、Python 版（`csharp/Eiyomi.Tests/golden.py`）が出した読みと、データセットの全語・評価用の一覧・その大文字やキャメルケースやアポストロフィの付いた形・ランダムな語などの約 22 万語で突き合わせる。Python を起動するので、`python` で Python 3.10 以降が動く必要がある（別の Python は環境変数 `EIYOMI_PYTHON` で指定する）。全件で 6 分ほどかかる。`EIYOMI_GOLDEN_QUICK=1` で一部の語だけにできる。
+テストは、Python 版（`csharp/Eiyomi.Tests/golden.py`）が出した読みと、データセットの全語・評価用の一覧・その大文字やキャメルケースやアポストロフィの付いた形・ランダムな語などの約 22 万語で突き合わせます。Python を起動するので、`python` で Python 3.10 以降が動く必要があります（別の Python は環境変数 `EIYOMI_PYTHON` で指定します）。全件で 6 分ほどかかります。`EIYOMI_GOLDEN_QUICK=1` で一部の語だけにできます。
 
 ```
 dotnet test csharp/Eiyomi.slnx
 ```
 
-手書きのルール（`src/eiyomi/hand_rules.py`）を変えたら、`python csharp/tools/gen_hand_rules.py` で `csharp/Eiyomi/HandRules.cs` を作り直す（作り直さないとテストが失敗する）。モデルと例外辞書は同じファイルを使うので、作り直すものは無い。
+手書きのルール（`src/eiyomi/hand_rules.py`）を変えたら、`python csharp/tools/gen_hand_rules.py` で `csharp/Eiyomi/HandRules.cs` を作り直してください（作り直さないとテストが失敗します）。モデルと例外辞書は同じファイルを使うので、作り直すものはありません。
 
 ## 試用ページ
 
