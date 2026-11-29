@@ -22,7 +22,6 @@ eiyomi.is_title("Mr.")               # True（read_word が敬称・略語とし
 
 - `to_katakana` は 1 語（A〜Z と語の中の「'」）を読みます
 - `read_word` は語を分ける・略語を判定する・敬称（Mr.・Dr.・vs. など）を読むところまでまとめて行います
-- モデルは最初に読むときに読み込みます（約 0.5 秒・約 60 MB）。`src/eiyomi/joint.tsv` が無いと `OSError` になります
 
 インストールせずに使うときは、`src` を `sys.path` に入れてください。pip では `pip install <このフォルダー>` でインストールできます。
 
