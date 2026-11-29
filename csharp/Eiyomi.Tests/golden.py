@@ -112,7 +112,10 @@ def _odd() -> list[str]:
             "Mr..", ".", "it’s", "IT’S", "rock'n'roll", "O'Brien's", "wouldn't've", "x'n't",
             "a'n't", "n't", "'t", "AI's", "a's", "A's", "aPlus", "OpenAI's", "HTMLParser", "iPhone",
             "GPUsList", "HTTPIsEnabled", "URLAsString", "PDFsearch", "OSes", "CUDAs", "JSON's",
-            "NASA'S", "WE'VE", "IT'S", "DEVELOPER'S", "IoT's", "GitLab", "NoBody", "John'sAPI"]
+            "NASA'S", "WE'VE", "IT'S", "DEVELOPER'S", "IoT's", "GitLab", "NoBody", "John'sAPI",
+            # n't after n't (read in a loop in the C# version).
+            "x'n't'n't", "isn't'n't", "don't'n't's", "Can'N'T'n't", "x" + "'n't" * 40,
+            "scan'n't'n'd", "o'brien'n't'n't"]
 
 
 def inputs(quick: bool) -> list[str]:

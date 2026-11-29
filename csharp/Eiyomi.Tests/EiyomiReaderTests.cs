@@ -50,6 +50,26 @@ public sealed class EiyomiReaderTests
     }
 
     [Fact]
+    public void ManyNotEndings()
+    {
+        // n't after n't is read in a loop, not with a stack frame for each: on a thread with a
+        // small stack, a frame for each would overflow it (and end the process).
+        const int count = 5000;
+        var word = "x" + string.Concat(Enumerable.Repeat("'n't", count));
+        var expected = EiyomiReader.ToKatakana("x") + string.Concat(Enumerable.Repeat("ント", count));
+        string? toKatakana = null, readWord = null;
+        var thread = new Thread(() =>
+        {
+            toKatakana = EiyomiReader.ToKatakana(word);
+            readWord = EiyomiReader.ReadWord(word);
+        }, maxStackSize: 128 * 1024);
+        thread.Start();
+        thread.Join();
+        Assert.Equal(expected, toKatakana);
+        Assert.Equal(expected, readWord);
+    }
+
+    [Fact]
     public void LongWordsAreFast()
     {
         // Linear in the length (these were slow in the Python version once).

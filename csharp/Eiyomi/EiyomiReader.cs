@@ -312,33 +312,48 @@ public static class EiyomiReader
     /// <returns>A non-empty katakana string.</returns>
     /// <exception cref="ArgumentException">word is not a word of that form.</exception>
     /// <exception cref="ArgumentNullException">word is null.</exception>
-    public static string ToKatakana(string word, bool exceptions = true)
+    public static string ToKatakana(string word, bool exceptions = true) =>
+        ToKatakanaLower(Check(word).ToLowerInvariant(), exceptions);
+
+    // to_katakana in __init__.py, with its recursion for n't taken as a loop: n't after n't
+    // (x'n't'n't...) is read as the rest plus one ント for each, without a stack frame for
+    // each one.
+    private static string ToKatakanaLower(string lower, bool exceptions)
     {
-        var lower = Check(word).ToLowerInvariant();
-        if (exceptions && Dict.Readings.TryGetValue(lower, out var hit))
+        var nt = 0;
+        string Reading(string kana) => nt == 0 ? kana : kana + string.Concat(Enumerable.Repeat("ント", nt));
+
+        while (true)
         {
-            return hit;
-        }
-        if (lower.Contains('\''))
-        {
+            if (exceptions && Dict.Readings.TryGetValue(lower, out var hit))
+            {
+                return Reading(hit);
+            }
+            if (!lower.Contains('\''))
+            {
+                break;
+            }
             var (b, ending) = SplitEnding(lower);
             if (ending is null)
             {
-                return ToKatakana(lower.Replace("'", ""), exceptions);
+                lower = lower.Replace("'", "");
+                continue;
             }
             if (ending == "t")
             {
                 // n't: the n belongs to the ending (isn't = is + n't). An apostrophe left at
                 // the end of the rest (x'n't) is not part of a word.
-                return ToKatakana(b[..^1].TrimEnd('\''), exceptions) + "ント";
+                lower = b[..^1].TrimEnd('\'');
+                nt++;
+                continue;
             }
-            return Attach(ToKatakana(b, exceptions), b, ending);
+            return Reading(Attach(ToKatakanaLower(b, exceptions), b, ending));
         }
         if (exceptions && Derived(lower) is { } derived)
         {
-            return derived.Reading;
+            return Reading(derived.Reading);
         }
-        return RulesReading(lower);
+        return Reading(RulesReading(lower));
     }
 
     /// <summary>
