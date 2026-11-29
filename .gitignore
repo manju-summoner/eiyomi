@@ -6,3 +6,6 @@ dist/
 .venv/
 # Research notes (not published; the published data is in data)
 notes/
+# Build output of the C# version
+csharp/**/bin/
+csharp/**/obj/

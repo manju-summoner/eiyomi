@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Eiyomi</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The model and the dictionary of the Python version, shared with it. -->
+    <EmbeddedResource Include="..\..\src\eiyomi\joint.tsv" LogicalName="Eiyomi.joint.tsv" Link="joint.tsv" />
+    <EmbeddedResource Include="..\..\src\eiyomi\exceptions.tsv" LogicalName="Eiyomi.exceptions.tsv" Link="exceptions.tsv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The license and the notice of the embedded model (derived from kanalizer-dataset,
+         MIT License) go with the DLL. -->
+    <None Include="..\..\LICENSE" Link="licenses\eiyomi\LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\NOTICE" Link="licenses\eiyomi\NOTICE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eiyomi.Tests" />
+  </ItemGroup>
+
+</Project>
