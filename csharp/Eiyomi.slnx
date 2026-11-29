@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Eiyomi.Benchmarks/Eiyomi.Benchmarks.csproj" />
   <Project Path="Eiyomi.Tests/Eiyomi.Tests.csproj" />
   <Project Path="Eiyomi/Eiyomi.csproj" />
 </Solution>
