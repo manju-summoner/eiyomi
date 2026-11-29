@@ -621,7 +621,9 @@ class SuffixTest(unittest.TestCase):
     """A dictionary word plus a regular ending reads as the word plus the ending's kana."""
 
     # Forms whose rows were dropped from exceptions.tsv because the endings give the same
-    # reading: the endings must keep giving it.
+    # reading: the endings must keep giving it. (whites, absolutes, wants, debugging,
+    # debugged and booleans are rows again: the model retrained on readings based on the
+    # English pronunciation does not read them as the word plus the ending.)
     DROPPED_ROWS = {
         "existing": "イグジスティング", "existed": "イグジステッド", "exists": "イグジスツ",
         "developer": "デベロッパー", "developers": "デベロッパーズ", "developed": "デベロップト",
@@ -632,7 +634,7 @@ class SuffixTest(unittest.TestCase):
         "appreciated": "アプリシエイテッド", "appreciates": "アプリシエイツ", "appreciating": "アプリシエイティング",
         "frequencies": "フリークエンシーズ", "contains": "コンテインズ", "persuaded": "パースエーデッド",
         "persuading": "パースエーディング", "formations": "フォーメーションズ", "whiting": "ホワイティング",
-        "whites": "ホワイツ", "directives": "ディレクティブズ", "directions": "ディレクションズ",
+        "directives": "ディレクティブズ", "directions": "ディレクションズ",
         "responses": "レスポンシズ", "variously": "バリアスリー", "directed": "ダイレクテッド",
         "directing": "ダイレクティング", "directs": "ダイレクツ", "indicates": "インディケーツ",
         "indications": "インディケーションズ", "responsibilities": "レスポンシビリティーズ",
@@ -643,7 +645,7 @@ class SuffixTest(unittest.TestCase):
         "capacities": "キャパシティーズ", "settlements": "セトルメンツ", "emergencies": "エマージェンシーズ",
         "depressions": "デプレッションズ", "evaluates": "エバリュエーツ", "evaluations": "エバリュエーションズ",
         "evaluating": "エバリュエーティング", "evaluated": "エバリュエーテッド", "resisted": "レジステッド",
-        "resisting": "レジスティング", "resists": "レジスツ", "absolutes": "アブソリューツ", "ruining": "ルイニング",
+        "resisting": "レジスティング", "resists": "レジスツ", "ruining": "ルイニング",
         "ruined": "ルインド", "ruins": "ルインズ", "entertains": "エンターテインズ", "exceeding": "エクシーディング",
         "exceeds": "エクシーズ", "exceeded": "エクシーデッド", "alleges": "アレッジズ", "alleged": "アレッジド",
         "storied": "ストーリード", "evenly": "イーブンリー", "averaging": "アベレージング",
@@ -651,9 +653,9 @@ class SuffixTest(unittest.TestCase):
         "exercised": "エクササイズド", "troops": "トループス", "preferences": "プリファレンシズ",
         "strengthening": "ストレングスニング", "strengthens": "ストレングスンズ", "destroyed": "デストロイド",
         "destroys": "デストロイズ", "destroyer": "デストロイヤー", "destroyers": "デストロイヤーズ",
-        "wants": "ウォンツ", "threatened": "スレッテンド", "threatens": "スレッテンズ",
+        "threatened": "スレッテンド", "threatens": "スレッテンズ",
         "debugger": "デバッガー", "deleted": "デリーテッド", "deployed": "デプロイド", "deployment": "デプロイメント",
-        "debugging": "デバッギング", "debugged": "デバッグド", "deleting": "デリーティング",
+        "deleting": "デリーティング",
         "deploying": "デプロイング", "deploys": "デプロイズ", "exits": "エグジッツ", "logins": "ログインズ",
         "setups": "セットアップス", "emitted": "エミッテッド", "executes": "エグゼキューツ",
         "executed": "エグゼキューテッド", "executing": "エグゼキューティング", "examples": "エグザンプルズ",
@@ -663,9 +665,22 @@ class SuffixTest(unittest.TestCase):
         "refactors": "リファクターズ", "disabled": "ディセーブルド", "disables": "ディセーブルズ",
         "disabling": "ディセーブリング", "debugs": "デバッグズ", "debuggers": "デバッガーズ",
         "deployments": "デプロイメンツ", "executions": "エグゼキューションズ", "enums": "イーナムズ",
-        "cursors": "カーソルズ", "booleans": "ブーリアンズ", "emitting": "エミッティング", "decrypts": "デクリプツ",
+        "cursors": "カーソルズ", "emitting": "エミッティング", "decrypts": "デクリプツ",
         "decrypting": "デクリプティング", "flagged": "フラグド", "flagging": "フラギング",
     }
+
+    # Rows put back because the retrained model does not read them as the word plus the
+    # ending (see the comment of DROPPED_ROWS): they must keep the reading they had.
+    RESTORED_ROWS = {
+        "whites": "ホワイツ", "absolutes": "アブソリューツ", "wants": "ウォンツ",
+        "debugging": "デバッギング", "debugged": "デバッグド", "booleans": "ブーリアンズ",
+    }
+
+    def test_restored_rows(self):
+        for word, kana in self.RESTORED_ROWS.items():
+            self.assertEqual(eiyomi.to_katakana(word), kana, word)
+            self.assertEqual(eiyomi.read_word(word.upper() + "'S"),
+                             eiyomi._attach(kana, word, "s"), word)
 
     def test_dropped_rows(self):
         dictionary = eiyomi._exceptions()
@@ -689,7 +704,7 @@ class SuffixTest(unittest.TestCase):
     def test_endings(self):
         cases = {
             # -s/-es after ト, ド, ス, ジ, ク・プ, th, the ン of -nt, r, and y -> ies.
-            "wants": "ウォンツ", "responds": "レスポンズ", "responses": "レスポンシズ", "alleges": "アレッジズ",
+            "experts": "エキスパーツ", "responds": "レスポンズ", "responses": "レスポンシズ", "alleges": "アレッジズ",
             "develops": "デベロップス", "bandwidths": "バンドウィズス", "restaurants": "レストランツ",
             "desires": "デザイアーズ", "frequencies": "フリークエンシーズ", "persuades": "パースエーズ",
             # -ed after ト・ド, a voiceless sound and r, with a dropped e and a doubled consonant.
@@ -704,8 +719,8 @@ class SuffixTest(unittest.TestCase):
             "budgeting": "バジェティング", "interpreter": "インタープリター", "emitting": "エミッティング",
             # -er(s), -ment(s), -ly (and -le -> -ly).
             "developer": "デベロッパー", "destroyer": "デストロイヤー", "scanner": "スキャナー",
-            "sadder": "サッダー", "leaders": "リーダーズ", "developments": "デベロップメンツ",
-            "comfortably": "コンフォータブリー", "sadly": "サッドリー",
+            "leaders": "リーダーズ", "developments": "デベロップメンツ",
+            "comfortably": "コンフォータブリー", "smoothly": "スムーズリー",
             "characteristically": "キャラクタリスティカリー",
             # The longest base: containers is container + s (コンテナー), not contain + ers.
             "containers": "コンテナーズ",
@@ -728,7 +743,8 @@ class SuffixTest(unittest.TestCase):
             # leads is from lead the verb (リード), not the metal (レッド).
             "leads": "リーズ", "leading": "リーディング",
             # The rules do not read these as base + ending, so they keep the rules' reading.
-            "early": "アーリー", "government": "ガバメント", "listener": "リスナー",
+            # (listener was one of them; it is a row now: the retrained model reads it as listen + er.)
+            "early": "アーリー", "government": "ガバメント",
             # A one-syllable base doubles its consonant: noted is note + d, not not + ed.
             "noted": "ノーテッド",
             # Rows flagged "no endings": content (コンテンツ), theme (テーマ), loose (ルーズ:
@@ -738,7 +754,7 @@ class SuffixTest(unittest.TestCase):
         }
         for word, kana in cases.items():
             self.assertEqual(eiyomi.to_katakana(word), kana, word)
-        for word in ["nother", "deserted", "early", "government", "listener", "noted", "themed", "hissed",
+        for word in ["nother", "deserted", "early", "government", "noted", "themed", "hissed",
                      "weed", "assed", "bed", "earring"]:
             self.assertIsNone(eiyomi._derived(word), word)
             self.assertEqual(eiyomi.to_katakana(word), eiyomi.to_katakana(word, exceptions=False), word)

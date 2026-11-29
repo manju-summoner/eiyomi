@@ -1,6 +1,32 @@
 # Words that the rules do not read in the established way.
-# The readings are written by hand (established loanword spellings and the
-# usual katakana of English function words); none is taken from kanalizer-dataset.
+# Except the rows at the end described next, the readings are written by hand
+# (established loanword spellings and the usual katakana of English function words);
+# none is taken from kanalizer-dataset.
+# The model is trained on readings based on the English pronunciation (data/guide.md),
+# so the established loanword spellings that differ from it (radio ラジオ, energy
+# エネルギー, theme テーマ) come from this dictionary. The "established loanword" rows in
+# alphabetical order at the end were written by Claude: when the readings of
+# data/dataset_relabeled.jsonl were rewritten to the English pronunciation, Claude
+# judged which of the readings it had before were established loanword spellings and
+# wrote those spellings (mostly the readings before; a few in the usual spelling, as
+# weight ウェイト, exhaust イグゾースト, cubism キュビスム). Their rows are flagged "no
+# endings" where an ending would not follow the spelling (brush ブラシ: brushing is not
+# ブラシイング; app アプリ), where a form of another word would be read from the row
+# (attached is attach + ed, not attache + d; Oliver is not olive + r) and for homographs
+# (pound, organ, curry). Rows that are not flagged take the regular endings below only
+# where the model reads the form as the word plus the ending (as for every row), so some
+# forms of them are read by the model.
+# The "technical term", "common word", "common word form" and "software name" rows just
+# before them (cache, number, listener, whites, apache, greater, changing ...) are words
+# of the lists named below, and forms of words of this dictionary, that eiyomi read right
+# before the model was retrained on those readings and misreads after it, or forms that
+# the model no longer reads as the word plus the ending; their readings are those eiyomi
+# gave before. A few forms of the established loanword rows (scenarios シナリオズ, visas
+# ビザズ) are rows with the row's reading plus the ending, for the same reason, and the
+# plurals of the metric units (centimeters, millilitres ...) have the reading of the
+# singular (センチメートル), in both spellings.
+# The notes below are about the rows before those just described; the endings and the
+# columns apply to all rows.
 # "common word" rows are frequent English words that eiyomi misread, found by
 # measuring on a general-service word list (NGSL 1.2, which is not included here);
 # their readings are written by hand as well. "common word form" rows are irregular
@@ -690,3 +716,1338 @@ sim	シム	technical term	capitals
 https	エイチティーティーピーエス	technical term
 ftps	エフティーピーエス	technical term
 restful	レストフル	technical term
+cache	キャッシュ	technical term
+interface	インターフェース	technical term
+library	ライブラリー	technical term
+plugin	プラグイン	technical term
+proxy	プロキシ	technical term
+reference	リファレンス	technical term
+resize	リサイズ	technical term
+variable	バリアブル	technical term
+number	ナンバー	common word
+equally	イコーリー	common word
+which	ウィッチ	common word
+year	イヤー	common word
+true	トゥルー	common word
+knowledge	ナレッジ	common word
+manage	マネージ	common word
+department	デパートメント	common word
+military	ミリタリー	common word
+marry	マリー	common word
+village	ビレッジ	common word
+encourage	エンカレッジ	common word
+imagine	イマジン	common word
+politics	ポリティクス	common word
+ensure	エンシュア	common word
+quiet	クワイエット	common word
+noise	ノイズ	common word
+acquire	アクワイア	common word
+ordinary	オーディナリー	common word
+ideal	アイデアル	common word
+resolution	レゾリューション	common word
+truly	トゥルーリー	common word
+mathematics	マセマティクス	common word
+educate	エデュケート	common word
+acquisition	アクイジション	common word
+ultimately	アルティメットリー	common word
+coverage	カバレッジ	common word
+inspire	インスパイア	common word
+extraordinary	エクストラオーディナリー	common word
+shareholder	シェアホルダー	common word
+laboratory	ラボラトリー	common word
+embarrass	エンバラス	common word
+literary	リテラリー	common word
+poet	ポエット	common word
+poetry	ポエトリー	common word
+consume	コンシューム	common word
+quietly	クワイエットリー	common word
+supplement	サプリメント	common word
+voluntary	ボランタリー	common word
+theoretical	セオレティカル	common word
+listener	リスナー	common word form
+sadder	サッダー	common word form
+sadly	サッドリー	common word form
+whites	ホワイツ	common word form
+absolutes	アブソリューツ	common word form
+wants	ウォンツ	common word form
+debugging	デバッギング	technical term
+debugged	デバッグド	technical term
+booleans	ブーリアンズ	technical term
+apache	アパッチ	software name
+postgres	ポストグレス	software name
+prometheus	プロメテウス	software name
+keras	ケラス	software name
+webpack	ウェブパック	software name
+rails	レイルズ	software name
+ollama	オラマ	software name
+xiaomi	シャオミ	software name
+selenium	セレニウム	software name
+acknowledged	アクノレッジド	common word form
+acknowledgement	アクノレッジメント	common word form
+acknowledgements	アクノレッジメンツ	common word form
+acknowledges	アクノレッジズ	common word form
+adequately	アデクエートリー	common word form
+allows	アラウズ	common word form
+avocados	アボカドズ	common word form
+azaleas	アザレアズ	common word form
+bandaged	バンデージド	common word form
+bandages	バンデージズ	common word form
+boas	ボアズ	common word form
+careering	キャリアリング	common word form
+careers	キャリアーズ	common word form
+caricatured	カリカチュアード	common word form
+caricatures	カリカチュアーズ	common word form
+centimeters	センチメートル	common word form
+changing	チェンジング	common word form
+chardonnays	シャルドネズ	common word form
+cliches	クリシェズ	common word form
+closets	クローゼッツ	common word form
+coconuts	ココナッツ	common word form
+compatibles	コンパチブルズ	common word form
+cosmetically	コスメティカリー	common word form
+costumed	コスチュームド	common word form
+costumer	コスチューマー	common word form
+costumers	コスチューマーズ	common word form
+costumes	コスチュームズ	common word form
+couriers	クーリエズ	common word form
+credited	クレジテッド	common word form
+crediting	クレジティング	common word form
+crocuses	クロッカシズ	common word form
+croissants	クロワッサンツ	common word form
+deciliters	デシリットル	common word form
+ears	イヤーズ	common word form
+equaled	イコールド	common word form
+equaling	イコーリング	common word form
+equals	イコールズ	common word form
+facsimiles	ファクシミリズ	common word form
+failures	フェイラーズ	common word form
+gases	ガシズ	common word form
+gassed	ガスト	common word form
+genres	ジャンルズ	common word form
+gloves	グローブズ	common word form
+greater	グレーター	common word form
+hectares	ヘクタール	common word form
+hired	ハイアード	common word form
+hires	ハイアーズ	common word form
+ignored	イグノアード	common word form
+kilometers	キロメートル	common word form
+koalas	コアラズ	common word form
+ladies	レディーズ	common word form
+leaded	レデッド	common word form
+liaisons	リエゾンズ	common word form
+liqueurs	リキュールズ	common word form
+listened	リスンド	common word form
+listening	リスニング	common word form
+listens	リスンズ	common word form
+materially	マテリアリー	common word form
+materials	マテリアルズ	common word form
+maxis	マキシズ	common word form
+memoirs	メモワールズ	common word form
+merlots	メルローズ	common word form
+metres	メートル	common word form
+microliters	マイクロリットル	common word form
+milliliters	ミリリットル	common word form
+millilitres	ミリリットル	common word form
+millimeters	ミリメートル	common word form
+millimetres	ミリメートル	common word form
+minis	ミニズ	common word form
+moneys	マネーズ	common word form
+nanometers	ナノメートル	common word form
+neanderthals	ネアンデルタールズ	common word form
+olives	オリーブズ	common word form
+packager	パッケージャー	common word form
+packagers	パッケージャーズ	common word form
+papas	パパズ	common word form
+periods	ピリオズ	common word form
+pharaohs	ファラオズ	common word form
+ponied	ポニード	common word form
+ponies	ポニーズ	common word form
+prairies	プレーリーズ	common word form
+queried	クエリード	common word form
+queries	クエリーズ	common word form
+quieted	クワイエテッド	common word form
+quieter	クワイエター	common word form
+quieting	クワイエティング	common word form
+rabbis	ラビズ	common word form
+radials	ラジアルズ	common word form
+radios	ラジオズ	common word form
+rebates	リベーツ	common word form
+rodeos	ロデオズ	common word form
+salamis	サラミズ	common word form
+salvager	サルベージャー	common word form
+sardines	サーディンズ	common word form
+savely	セーブリー	common word form
+scenarios	シナリオズ	common word form
+secretaries	セクレタリーズ	common word form
+seniors	シニアーズ	common word form
+sequentially	シーケンシャリー	common word form
+shirts	シャツ	common word form
+sitars	シタールズ	common word form
+studios	スタジオズ	common word form
+sweatshirts	スウェットシャツ	common word form
+swimsuits	スイムスーツ	common word form
+texted	テキステッド	common word form
+tomatoes	トマトズ	common word form
+tornadoes	トルネードズ	common word form
+tornados	トルネードズ	common word form
+tuxedos	タキシードズ	common word form
+twins	ツインズ	common word form
+twisted	ツイステッド	common word form
+twister	ツイスター	common word form
+twisters	ツイスターズ	common word form
+twisting	ツイスティング	common word form
+undershirts	アンダーシャツ	common word form
+villager	ビレッジャー	common word form
+villagers	ビレッジャーズ	common word form
+visas	ビザズ	common word form
+warner	ワーナー	common word form
+weighting	ウェイティング	common word form
+wheeler	ウィーラー	common word form
+wheelers	ウィーラーズ	common word form
+zeroed	ゼロード	common word form
+zeroes	ゼロズ	common word form
+zeroing	ゼロイング	common word form
+zeros	ゼロズ	common word form
+zircons	ジルコンズ	common word form
+zucchinis	ズッキーニズ	common word form
+aborigine	アボリジニ	established loanword	no endings
+absinthe	アブサン	established loanword	no endings
+absorber	アブソーバー	established loanword
+acacia	アカシア	established loanword
+academia	アカデミア	established loanword
+acetaminophen	アセトアミノフェン	established loanword
+acetone	アセトン	established loanword
+acetylcholine	アセチルコリン	established loanword
+acetylene	アセチレン	established loanword
+acne	アクネ	established loanword	no endings
+acoustic	アコースティック	established loanword
+acrylic	アクリル	established loanword	no endings
+actin	アクチン	established loanword
+adagio	アダージョ	established loanword
+adenine	アデニン	established loanword
+adenosine	アデノシン	established loanword
+adenovirus	アデノウイルス	established loanword
+advantage	アドバンテージ	established loanword
+aerobic	エアロビック	established loanword	no endings
+aerobics	エアロビクス	established loanword
+aerosol	エアロゾル	established loanword
+aesthetic	エステティック	established loanword
+agile	アジャイル	established loanword
+agribusiness	アグリビジネス	established loanword
+aileron	エルロン	established loanword
+albino	アルビノ	established loanword
+albumin	アルブミン	established loanword
+alkali	アルカリ	established loanword
+allergen	アレルゲン	established loanword
+allergy	アレルギー	established loanword
+aloe	アロエ	established loanword	no endings
+aloha	アロハ	established loanword
+alumina	アルミナ	established loanword
+aluminium	アルミニウム	established loanword
+amateur	アマチュア	established loanword	no endings
+amateurism	アマチュアリズム	established loanword
+americium	アメリシウム	established loanword
+amethyst	アメジスト	established loanword
+amide	アミド	established loanword
+amine	アミン	established loanword
+amino	アミノ	established loanword
+ammonia	アンモニア	established loanword
+ammonite	アンモナイト	established loanword
+ammonium	アンモニウム	established loanword
+amoeba	アメーバ	established loanword
+ampere	アンペア	established loanword
+amphetamine	アンフェタミン	established loanword
+anaphylaxis	アナフィラキシー	established loanword	no endings
+anchovy	アンチョビ	established loanword	no endings
+andante	アンダンテ	established loanword	no endings
+anemone	アネモネ	established loanword	no endings
+angelfish	エンゼルフィッシュ	established loanword
+angstrom	オングストローム	established loanword
+aniline	アニリン	established loanword
+anion	アニオン	established loanword
+anti	アンチ	established loanword
+antinomy	アンチノミー	established loanword
+antivirus	アンチウイルス	established loanword
+apartheid	アパルトヘイト	established loanword	no endings
+aperitif	アペリティフ	established loanword
+aphorism	アフォリズム	established loanword
+app	アプリ	established loanword	no endings
+apricot	アプリコット	established loanword	no endings
+apron	エプロン	established loanword
+aqualung	アクアラング	established loanword
+aquamarine	アクアマリン	established loanword
+aquarium	アクアリウム	established loanword
+argon	アルゴン	established loanword
+armadillo	アルマジロ	established loanword
+aroma	アロマ	established loanword
+arrange	アレンジ	established loanword
+artisan	アルチザン	established loanword
+asbestos	アスベスト	established loanword	no endings
+asparagus	アスパラガス	established loanword
+aspartame	アスパルテーム	established loanword
+asphalt	アスファルト	established loanword
+athletic	アスレチック	established loanword
+atrium	アトリウム	established loanword
+attache	アタッシェ	established loanword	no endings
+aurora	オーロラ	established loanword
+aussie	オージー	established loanword
+autobahn	アウトバーン	established loanword
+automatic	オートマチック	established loanword
+automobile	オートモービル	established loanword
+avocado	アボカド	established loanword
+azalea	アザレア	established loanword
+baccalaureate	バカロレア	established loanword	no endings
+baccarat	バカラ	established loanword	no endings
+bacteria	バクテリア	established loanword
+baht	バーツ	established loanword	no endings
+ballad	バラード	established loanword
+ballet	バレエ	established loanword	no endings
+balsa	バルサ	established loanword
+balsam	バルサム	established loanword
+bandage	バンデージ	established loanword	no endings
+banquet	バンケット	established loanword
+baritone	バリトン	established loanword
+barium	バリウム	established loanword
+barometer	バロメーター	established loanword
+baroque	バロック	established loanword
+bauxite	ボーキサイト	established loanword
+bazar	バザール	established loanword	no endings
+beatnik	ビートニク	established loanword
+bebop	ビバップ	established loanword
+beefsteak	ビーフステーキ	established loanword	no endings
+beer	ビール	established loanword	no endings
+begonia	ベゴニア	established loanword
+beige	ベージュ	established loanword
+benzene	ベンゼン	established loanword
+beret	ベレー	established loanword	no endings
+beryllium	ベリリウム	established loanword
+biennale	ビエンナーレ	established loanword	no endings
+bikini	ビキニ	established loanword	no endings
+biotin	ビオチン	established loanword
+biscotti	ビスコッティ	established loanword
+biscuit	ビスケット	established loanword
+bismuth	ビスマス	established loanword
+bivouac	ビバーク	established loanword
+blancmange	ブラマンジェ	established loanword	no endings
+blazer	ブレザー	established loanword
+boa	ボア	established loanword
+bobsled	ボブスレー	established loanword	no endings
+bogey	ボギー	established loanword
+bogie	ボギー	established loanword
+bolognese	ボロネーゼ	established loanword	no endings
+bolshevik	ボルシェビキ	established loanword	no endings
+bonjour	ボンジュール	established loanword	no endings
+bonnet	ボンネット	established loanword
+boogie	ブギー	established loanword
+boomerang	ブーメラン	established loanword	no endings
+borsch	ボルシチ	established loanword	no endings
+borscht	ボルシチ	established loanword	no endings
+bougainvillea	ブーゲンビリア	established loanword
+bouillabaise	ブイヤベース	established loanword	no endings
+bouillon	ブイヨン	established loanword
+bouquet	ブーケ	established loanword	no endings
+bourgeois	ブルジョワ	established loanword	no endings
+bourgeoisie	ブルジョアジー	established loanword
+boutique	ブティック	established loanword
+boyish	ボーイッシュ	established loanword
+bracelet	ブレスレット	established loanword	no endings
+brake	ブレーキ	established loanword	no endings
+brandy	ブランデー	established loanword
+brioche	ブリオッシュ	established loanword	no endings
+brush	ブラシ	established loanword	no endings
+buffet	ビュッフェ	established loanword	no endings
+buoy	ブイ	established loanword	no endings
+burrito	ブリトー	established loanword	no endings
+bustier	ビスチェ	established loanword	no endings
+butane	ブタン	established loanword
+butyl	ブチル	established loanword
+buyer	バイヤー	established loanword
+buzzer	ブザー	established loanword
+cabbage	キャベツ	established loanword	no endings
+cabernet	カベルネ	established loanword	no endings
+cabriolet	カブリオレ	established loanword	no endings
+cacao	カカオ	established loanword	no endings
+cadmium	カドミウム	established loanword
+cafe	カフェ	established loanword	no endings
+caffeine	カフェイン	established loanword	no endings
+cairn	ケルン	established loanword
+calcium	カルシウム	established loanword
+calender	カレンダー	established loanword
+caliph	カリフ	established loanword
+calorie	カロリー	established loanword
+cameo	カメオ	established loanword	no endings
+camera	カメラ	established loanword
+cameraman	カメラマン	established loanword
+cameramen	カメラマン	established loanword
+camouflage	カムフラージュ	established loanword	no endings
+canape	カナッペ	established loanword	no endings
+canapes	カナッペ	established loanword
+canary	カナリア	established loanword	no endings
+cancan	カンカン	established loanword
+cappuccino	カプチーノ	established loanword
+capsaicin	カプサイシン	established loanword
+caramel	キャラメル	established loanword
+carat	カラット	established loanword
+carbine	カービン	established loanword
+carbonara	カルボナーラ	established loanword
+carburetor	キャブレター	established loanword
+career	キャリア	established loanword	no endings
+caricature	カリカチュア	established loanword	no endings
+carillon	カリヨン	established loanword
+carotene	カロテン	established loanword
+cartel	カルテル	established loanword
+casein	カゼイン	established loanword
+cashier	キャッシャー	established loanword
+cashmere	カシミア	established loanword
+casino	カジノ	established loanword
+caste	カースト	established loanword
+catacomb	カタコンベ	established loanword	no endings
+catalog	カタログ	established loanword	no endings
+category	カテゴリー	established loanword
+catharsis	カタルシス	established loanword
+cathedral	カテドラル	established loanword
+catheter	カテーテル	established loanword	no endings
+catholic	カトリック	established loanword
+caviar	キャビア	established loanword	no endings
+celery	セロリ	established loanword	no endings
+cellophane	セロハン	established loanword
+cellular	セルラー	established loanword
+cellulose	セルロース	established loanword
+centaur	ケンタウロス	established loanword	no endings
+centime	サンチーム	established loanword
+centimeter	センチメートル	established loanword	no endings
+centimetre	センチメートル	established loanword	no endings
+centimetres	センチメートル	established loanword
+cesium	セシウム	established loanword
+chameleon	カメレオン	established loanword
+champagne	シャンパン	established loanword
+change	チェンジ	established loanword
+chaos	カオス	established loanword	no endings
+chardonnay	シャルドネ	established loanword	no endings
+charisma	カリスマ	established loanword
+chassis	シャーシ	established loanword	no endings
+chic	シック	established loanword
+chimera	キメラ	established loanword
+chlamydia	クラミジア	established loanword
+chlorofluorocarbon	クロロフルオロカーボン	established loanword
+chocolate	チョコレート	established loanword
+cholesterol	コレステロール	established loanword
+chorale	コラール	established loanword
+chutney	チャツネ	established loanword	no endings
+ciao	チャオ	established loanword	no endings
+citizen	シチズン	established loanword
+citizenship	シチズンシップ	established loanword
+cliche	クリシェ	established loanword	no endings
+clitoris	クリトリス	established loanword
+closet	クローゼット	established loanword
+closeup	クローズアップ	established loanword
+cobalt	コバルト	established loanword
+cobra	コブラ	established loanword
+coca	コカ	established loanword
+cocaine	コカイン	established loanword
+cocktail	カクテル	established loanword
+cocoa	ココア	established loanword
+coconut	ココナッツ	established loanword	no endings
+coffeehouse	コーヒーハウス	established loanword
+cognac	コニャック	established loanword
+coherent	コヒーレント	established loanword	no endings
+coliseum	コロシアム	established loanword
+collagen	コラーゲン	established loanword
+collar	カラー	established loanword
+collodion	コロジオン	established loanword
+colloquium	コロキウム	established loanword
+colon	コロン	established loanword
+colonial	コロニアル	established loanword
+comedian	コメディアン	established loanword
+comedienne	コメディエンヌ	established loanword	no endings
+comma	コンマ	established loanword
+communique	コミュニケ	established loanword	no endings
+communiques	コミュニケ	established loanword
+compatibility	コンパチビリティー	established loanword
+compatible	コンパチブル	established loanword	no endings
+concerto	コンチェルト	established loanword	no endings
+concierge	コンシェルジュ	established loanword	no endings
+condom	コンドーム	established loanword
+condor	コンドル	established loanword	no endings
+consumerism	コンシューマリズム	established loanword
+continental	コンチネンタル	established loanword	no endings
+conveyor	コンベヤー	established loanword
+coordinate	コーディネート	established loanword
+coordination	コーディネーション	established loanword
+copra	コプラ	established loanword
+corduroy	コーデュロイ	established loanword
+cork	コルク	established loanword
+cornet	コルネット	established loanword
+corona	コロナ	established loanword
+corsage	コサージュ	established loanword	no endings
+corset	コルセット	established loanword
+cortisol	コルチゾール	established loanword
+cortisone	コルチゾン	established loanword
+cosmetic	コスメティック	established loanword	no endings
+cosmos	コスモス	established loanword
+costume	コスチューム	established loanword	no endings
+cottage	コテージ	established loanword
+coupe	クーペ	established loanword	no endings
+courier	クーリエ	established loanword	no endings
+couture	クチュール	established loanword	no endings
+coyote	コヨーテ	established loanword	no endings
+crayon	クレヨン	established loanword
+creative	クリエイティブ	established loanword
+creditwatch	クレジットウォッチ	established loanword
+creole	クレオール	established loanword
+creosote	クレオソート	established loanword
+crepe	クレープ	established loanword
+crescendo	クレッシェンド	established loanword
+crocus	クロッカス	established loanword	no endings
+croissant	クロワッサン	established loanword	no endings
+cubism	キュビスム	established loanword
+cubist	キュビスト	established loanword
+cuisine	キュイジーヌ	established loanword	no endings
+cumin	クミン	established loanword
+cupola	キューポラ	established loanword
+curacao	キュラソー	established loanword	no endings
+curry	カレー	established loanword	no endings
+cutlet	カツレツ	established loanword	no endings
+cyan	シアン	established loanword
+cyclamen	シクラメン	established loanword
+cytomegalovirus	サイトメガロウイルス	established loanword
+daiquiri	ダイキリ	established loanword
+damage	ダメージ	established loanword
+dandyism	ダンディズム	established loanword
+dangerous	デンジャラス	established loanword
+darjeeling	ダージリン	established loanword	no endings
+darling	ダーリン	established loanword	no endings
+debris	デブリ	established loanword	no endings
+debut	デビュー	established loanword	no endings
+decadence	デカダンス	established loanword
+deciliter	デシリットル	established loanword	no endings
+deck	デッキ	established loanword	no endings
+decode	デコード	established loanword
+decoupling	デカップリング	established loanword
+default	デフォルト	established loanword
+deflation	デフレーション	established loanword
+delicate	デリケート	established loanword
+demagogy	デマゴギー	established loanword
+demon	デーモン	established loanword
+deodorant	デオドラント	established loanword
+detente	デタント	established loanword	no endings
+detox	デトックス	established loanword
+deuce	デュース	established loanword
+deuterium	デューテリウム	established loanword
+dextrin	デキストリン	established loanword
+dial	ダイヤル	established loanword
+diamond	ダイヤモンド	established loanword
+diaspora	ディアスポラ	established loanword
+digitalis	ジギタリス	established loanword
+dilemma	ジレンマ	established loanword	no endings
+dinar	ディナール	established loanword	no endings
+diphtheria	ジフテリア	established loanword
+doberman	ドーベルマン	established loanword
+dolce	ドルチェ	established loanword	no endings
+doll	ドール	established loanword
+dolomite	ドロマイト	established loanword
+donut	ドーナツ	established loanword	no endings
+dopamine	ドーパミン	established loanword
+dormitory	ドミトリー	established loanword
+doughnut	ドーナツ	established loanword	no endings
+dramatic	ドラマチック	established loanword
+duo	デュオ	established loanword
+durum	デュラム	established loanword
+dystrophy	ジストロフィー	established loanword
+earphone	イヤホン	established loanword
+ebola	エボラ	established loanword
+eccentric	エキセントリック	established loanword
+eco	エコ	established loanword
+economist	エコノミスト	established loanword
+ecosystem	エコシステム	established loanword
+eggnog	エッグノッグ	established loanword
+ego	エゴ	established loanword	no endings
+egoism	エゴイズム	established loanword
+elite	エリート	established loanword
+emu	エミュー	established loanword	no endings
+enamel	エナメル	established loanword
+endive	エンダイブ	established loanword
+endorphin	エンドルフィン	established loanword
+energy	エネルギー	established loanword
+entree	アントレ	established loanword	no endings
+epoxy	エポキシ	established loanword	no endings
+epsilon	イプシロン	established loanword
+equal	イコール	established loanword	no endings
+equalizer	イコライザー	established loanword
+eros	エロス	established loanword	no endings
+erotic	エロチック	established loanword
+esprit	エスプリ	established loanword	no endings
+essence	エッセンス	established loanword
+ester	エステル	established loanword	no endings
+estrogen	エストロゲン	established loanword	no endings
+ethane	エタン	established loanword
+ethos	エトス	established loanword
+ethyl	エチル	established loanword
+ethylene	エチレン	established loanword
+etiquette	エチケット	established loanword
+etudes	エチュード	established loanword	no endings
+eucalyptus	ユーカリ	established loanword	no endings
+europium	ユウロピウム	established loanword
+eve	イブ	established loanword	no endings
+exhaust	イグゾースト	established loanword
+exotic	エキゾチック	established loanword	no endings
+expo	エキスポ	established loanword
+exterior	エクステリア	established loanword	no endings
+facsimile	ファクシミリ	established loanword	no endings
+falsetto	ファルセット	established loanword
+fanfare	ファンファーレ	established loanword	no endings
+fantasy	ファンタジー	established loanword
+fellatio	フェラチオ	established loanword
+fennel	フェンネル	established loanword	no endings
+fermata	フェルマータ	established loanword
+fermium	フェルミウム	established loanword
+fettuccine	フェットチーネ	established loanword	no endings
+fiance	フィアンセ	established loanword	no endings
+fiancee	フィアンセ	established loanword	no endings
+filet	フィレ	established loanword	no endings
+fillet	フィレ	established loanword	no endings
+finale	フィナーレ	established loanword	no endings
+fjord	フィヨルド	established loanword
+flannel	フランネル	established loanword
+flavin	フラビン	established loanword
+fluorocarbon	フルオロカーボン	established loanword
+flywheel	フライホイール	established loanword
+focaccia	フォカッチャ	established loanword
+fondue	フォンデュ	established loanword	no endings
+formaldehyde	ホルムアルデヒド	established loanword
+forte	フォルテ	established loanword	no endings
+fragrance	フレグランス	established loanword
+franc	フラン	established loanword	no endings
+freon	フレオン	established loanword
+frigate	フリゲート	established loanword
+fructose	フルクトース	established loanword
+fruit	フルーツ	established loanword	no endings
+fruitcake	フルーツケーキ	established loanword
+fugue	フーガ	established loanword	no endings
+fuse	ヒューズ	established loanword	no endings
+gabardine	ギャバジン	established loanword
+galleon	ガレオン	established loanword
+gallium	ガリウム	established loanword
+gamma	ガンマ	established loanword
+ganglion	ガングリオン	established loanword
+garage	ガレージ	established loanword
+gardenia	ガーデニア	established loanword
+gas	ガス	established loanword
+gasoline	ガソリン	established loanword
+gauntlet	ガントレット	established loanword
+gauze	ガーゼ	established loanword	no endings
+gelatin	ゼラチン	established loanword
+genome	ゲノム	established loanword
+genre	ジャンル	established loanword	no endings
+georgette	ジョーゼット	established loanword
+geranium	ゼラニウム	established loanword
+gigolo	ジゴロ	established loanword
+gladiolus	グラジオラス	established loanword
+glasnost	グラスノスチ	established loanword	no endings
+globulin	グロブリン	established loanword
+glove	グローブ	established loanword	no endings
+glucosamine	グルコサミン	established loanword
+gluten	グルテン	established loanword
+glycine	グリシン	established loanword
+glycogen	グリコーゲン	established loanword
+gnocchi	ニョッキ	established loanword
+goggle	ゴーグル	established loanword
+gooseberry	グーズベリー	established loanword
+gourmet	グルメ	established loanword	no endings
+grapefruit	グレープフルーツ	established loanword	no endings
+gross	グロス	established loanword
+guanine	グアニン	established loanword
+guano	グアノ	established loanword
+guava	グアバ	established loanword
+guillotine	ギロチン	established loanword
+guitarist	ギタリスト	established loanword
+gummi	グミ	established loanword
+guppy	グッピー	established loanword
+guru	グル	established loanword	no endings
+half	ハーフ	established loanword
+halfback	ハーフバック	established loanword
+halftime	ハーフタイム	established loanword
+halftone	ハーフトーン	established loanword
+hallelujah	ハレルヤ	established loanword
+halon	ハロン	established loanword
+hammer	ハンマー	established loanword
+hammock	ハンモック	established loanword
+handkerchief	ハンカチーフ	established loanword
+hantavirus	ハンタウイルス	established loanword
+harem	ハーレム	established loanword
+harmonium	ハーモニウム	established loanword
+hazelnut	ヘーゼルナッツ	established loanword	no endings
+headphone	ヘッドホン	established loanword
+hectare	ヘクタール	established loanword	no endings
+hegemony	ヘゲモニー	established loanword
+heliotrope	ヘリオトロープ	established loanword
+helium	ヘリウム	established loanword
+hemoglobin	ヘモグロビン	established loanword
+herbarium	ハーバリウム	established loanword
+hernia	ヘルニア	established loanword
+heroin	ヘロイン	established loanword
+heroine	ヒロイン	established loanword
+herpes	ヘルペス	established loanword
+hexane	ヘキサン	established loanword
+hieroglyph	ヒエログリフ	established loanword
+hindu	ヒンズー	established loanword
+histamine	ヒスタミン	established loanword
+histidine	ヒスチジン	established loanword
+holder	ホルダー	established loanword
+holmium	ホルミウム	established loanword
+homage	オマージュ	established loanword	no endings
+homeostasis	ホメオスタシス	established loanword
+honeycomb	ハニカム	established loanword
+honeymoon	ハネムーン	established loanword
+hose	ホース	established loanword	no endings
+host	ホスト	established loanword
+hula	フラ	established loanword
+hurray	フレー	established loanword
+hyacinth	ヒヤシンス	established loanword
+hydrazine	ヒドラジン	established loanword
+hyena	ハイエナ	established loanword
+ibuprofen	イブプロフェン	established loanword
+ideologue	イデオローグ	established loanword	no endings
+ideology	イデオロギー	established loanword
+iguana	イグアナ	established loanword	no endings
+illumination	イルミネーション	established loanword
+illusion	イリュージョン	established loanword
+illusionist	イリュージョニスト	established loanword
+imam	イマーム	established loanword
+impala	インパラ	established loanword
+indium	インジウム	established loanword
+ingot	インゴット	established loanword
+inner	インナー	established loanword
+insulin	インスリン	established loanword
+interior	インテリア	established loanword	no endings
+interleukin	インターロイキン	established loanword
+interviewer	インタビュアー	established loanword
+iodine	ヨード	established loanword	no endings
+ion	イオン	established loanword
+iota	イオタ	established loanword
+iridium	イリジウム	established loanword
+jacuzzi	ジャグジー	established loanword
+jaguar	ジャガー	established loanword
+jasmine	ジャスミン	established loanword
+jewelry	ジュエリー	established loanword
+jihad	ジハード	established loanword
+jitterbug	ジルバ	established loanword	no endings
+jojoba	ホホバ	established loanword
+kaolin	カオリン	established loanword
+karaoke	カラオケ	established loanword	no endings
+karat	カラット	established loanword
+karma	カルマ	established loanword
+kayak	カヤック	established loanword
+keratin	ケラチン	established loanword
+kerosene	ケロシン	established loanword
+ketone	ケトン	established loanword
+khaki	カーキ	established loanword	no endings
+kibbutz	キブツ	established loanword
+kilo	キロ	established loanword	no endings
+kilometer	キロメートル	established loanword	no endings
+kilometre	キロメートル	established loanword	no endings
+kilometres	キロメートル	established loanword
+kinase	キナーゼ	established loanword	no endings
+kiosk	キオスク	established loanword
+kirsch	キルシュ	established loanword
+kitsch	キッチュ	established loanword	no endings
+kiwi	キウイ	established loanword	no endings
+koala	コアラ	established loanword
+krone	クローネ	established loanword	no endings
+lab	ラボ	established loanword	no endings
+label	ラベル	established loanword
+lactase	ラクターゼ	established loanword	no endings
+lady	レディー	established loanword
+lager	ラガー	established loanword
+lantern	ランタン	established loanword
+largo	ラルゴ	established loanword
+lasagna	ラザニア	established loanword
+latex	ラテックス	established loanword
+latte	ラテ	established loanword	no endings
+launcher	ランチャー	established loanword
+laundry	ランドリー	established loanword
+lawrencium	ローレンシウム	established loanword
+lecithin	レシチン	established loanword
+leopard	レオパード	established loanword
+leotard	レオタード	established loanword
+liaison	リエゾン	established loanword	no endings
+libido	リビドー	established loanword	no endings
+limousine	リムジン	established loanword
+linear	リニア	established loanword
+lingerie	ランジェリー	established loanword
+linkage	リンケージ	established loanword
+linoleum	リノリウム	established loanword
+liqueur	リキュール	established loanword	no endings
+listeria	リステリア	established loanword
+llama	ラマ	established loanword
+lotto	ロト	established loanword
+loupe	ルーペ	established loanword	no endings
+luge	リュージュ	established loanword	no endings
+lute	リュート	established loanword
+lysine	リジン	established loanword
+macaroni	マカロニ	established loanword
+mach	マッハ	established loanword	no endings
+macho	マッチョ	established loanword
+macrame	マクラメ	established loanword	no endings
+madeleine	マドレーヌ	established loanword	no endings
+mademoiselle	マドモアゼル	established loanword
+madonna	マドンナ	established loanword
+maestro	マエストロ	established loanword
+magenta	マゼンタ	established loanword
+magnesia	マグネシア	established loanword
+magnesium	マグネシウム	established loanword
+magnitude	マグニチュード	established loanword
+magnolia	マグノリア	established loanword
+maharaja	マハラジャ	established loanword
+major	メジャー	established loanword
+malaria	マラリア	established loanword
+malt	モルト	established loanword
+mammography	マンモグラフィー	established loanword
+mammoth	マンモス	established loanword
+manganese	マンガン	established loanword	no endings
+mangosteen	マンゴスチン	established loanword
+maniac	マニアック	established loanword
+manifesto	マニフェスト	established loanword
+mannerism	マンネリズム	established loanword
+marabou	マラブー	established loanword
+maraca	マラカス	established loanword	no endings
+marathon	マラソン	established loanword
+margarine	マーガリン	established loanword
+margarita	マルガリータ	established loanword	no endings
+margaritas	マルガリータス	established loanword
+marguerite	マーガレット	established loanword
+mariachi	マリアッチ	established loanword
+marijuana	マリファナ	established loanword
+marriage	マリッジ	established loanword
+marshmallow	マシュマロ	established loanword	no endings
+marxism	マルキシズム	established loanword
+marxist	マルキスト	established loanword
+mascara	マスカラ	established loanword
+masochism	マゾヒズム	established loanword
+masochist	マゾヒスト	established loanword
+masochistic	マゾヒスティック	established loanword
+massage	マッサージ	established loanword
+matador	マタドール	established loanword
+material	マテリアル	established loanword	no endings
+maternity	マタニティー	established loanword
+matinee	マチネ	established loanword	no endings
+matrix	マトリックス	established loanword
+maxi	マキシ	established loanword
+mayonnaise	マヨネーズ	established loanword
+media	メディア	established loanword
+median	メディアン	established loanword
+medley	メドレー	established loanword
+megahertz	メガヘルツ	established loanword
+megaphone	メガホン	established loanword
+melamine	メラミン	established loanword
+melatonin	メラトニン	established loanword
+melodrama	メロドラマ	established loanword
+memoir	メモワール	established loanword	no endings
+menthol	メントール	established loanword
+merengue	メレンゲ	established loanword	no endings
+merino	メリノ	established loanword
+merlot	メルロー	established loanword	no endings
+mescaline	メスカリン	established loanword
+meson	メソン	established loanword	no endings
+message	メッセージ	established loanword
+meter	メーター	established loanword
+methamphetamine	メタンフェタミン	established loanword
+methane	メタン	established loanword
+methanol	メタノール	established loanword
+methotrexate	メトトレキサート	established loanword
+methyl	メチル	established loanword
+methylene	メチレン	established loanword
+metier	メチエ	established loanword
+metre	メートル	established loanword	no endings
+microfiche	マイクロフィッシュ	established loanword	no endings
+microliter	マイクロリットル	established loanword	no endings
+micrometer	マイクロメーター	established loanword
+micron	ミクロン	established loanword
+midi	ミディ	established loanword	capitals
+mililiter	ミリリットル	established loanword	no endings
+milli	ミリ	established loanword	no endings
+millibar	ミリバール	established loanword	no endings
+milliliter	ミリリットル	established loanword	no endings
+millilitre	ミリリットル	established loanword	no endings
+millimeter	ミリメートル	established loanword	no endings
+millimetre	ミリメートル	established loanword	no endings
+mimosa	ミモザ	established loanword
+minestrone	ミネストローネ	established loanword	no endings
+mini	ミニ	established loanword
+minoxidil	ミノキシジル	established loanword
+missile	ミサイル	established loanword
+mitochondria	ミトコンドリア	established loanword
+mocha	モカ	established loanword
+modem	モデム	established loanword
+mohair	モヘア	established loanword
+mol	モル	established loanword	no endings
+molybdenum	モリブデン	established loanword	no endings
+monad	モナド	established loanword
+monetarism	マネタリズム	established loanword
+monetarist	マネタリスト	established loanword
+money	マネー	established loanword
+monkey	モンキー	established loanword
+monsieur	ムッシュー	established loanword
+morale	モラール	established loanword
+moralist	モラリスト	established loanword
+moratorium	モラトリアム	established loanword
+morgue	モルグ	established loanword
+morphine	モルヒネ	established loanword	no endings
+morse	モールス	established loanword
+mortar	モルタル	established loanword	no endings
+mortgage	モーゲージ	established loanword
+mosaic	モザイク	established loanword
+motif	モチーフ	established loanword
+multi	マルチ	established loanword
+multimedia	マルチメディア	established loanword
+multiplex	マルチプレックス	established loanword
+multivitamin	マルチビタミン	established loanword
+musk	ムスク	established loanword
+muslim	ムスリム	established loanword
+muslin	モスリン	established loanword
+nanometer	ナノメートル	established loanword	no endings
+napalm	ナパーム	established loanword
+naphthalene	ナフタリン	established loanword
+narcissism	ナルシシズム	established loanword
+narcissist	ナルシシスト	established loanword
+narrator	ナレーター	established loanword
+nazi	ナチ	established loanword
+neanderthal	ネアンデルタール	established loanword
+nebulizer	ネブライザー	established loanword
+negro	ニグロ	established loanword
+neo	ネオ	established loanword
+neoliberal	ネオリベラル	established loanword
+neon	ネオン	established loanword
+neonazi	ネオナチ	established loanword
+neptunium	ネプツニウム	established loanword
+netiquette	ネチケット	established loanword
+neutrino	ニュートリノ	established loanword
+newsgroup	ニュースグループ	established loanword
+newsletter	ニュースレター	established loanword
+newsmagazine	ニュースマガジン	established loanword
+nicotine	ニコチン	established loanword
+nightingale	ナイチンゲール	established loanword	no endings
+nihilism	ニヒリズム	established loanword
+niobium	ニオブ	established loanword	no endings
+nirvana	ニルバーナ	established loanword
+nitrocellulose	ニトロセルロース	established loanword
+nobelium	ノーベリウム	established loanword
+nomad	ノマド	established loanword
+nonsense	ナンセンス	established loanword
+nostalgia	ノスタルジア	established loanword
+nuance	ニュアンス	established loanword
+nucleotide	ヌクレオチド	established loanword
+null	ヌル	established loanword
+nutmeg	ナツメグ	established loanword
+oar	オール	established loanword	no endings
+oasis	オアシス	established loanword
+oboe	オーボエ	established loanword	no endings
+occult	オカルト	established loanword
+octane	オクタン	established loanword
+octave	オクターブ	established loanword
+odometer	オドメーター	established loanword
+odyssey	オデッセイ	established loanword	no endings
+okra	オクラ	established loanword
+olive	オリーブ	established loanword	no endings
+ombudsman	オンブズマン	established loanword
+omelet	オムレツ	established loanword	no endings
+onion	オニオン	established loanword
+only	オンリー	established loanword
+oolong	ウーロン	established loanword	no endings
+opal	オパール	established loanword
+opportunist	オポチュニスト	established loanword
+orangutan	オランウータン	established loanword
+oratorio	オラトリオ	established loanword
+oregano	オレガノ	established loanword
+organ	オルガン	established loanword	no endings
+organist	オルガニスト	established loanword
+osmium	オスミウム	established loanword
+ottoman	オットマン	established loanword
+oven	オーブン	established loanword
+overture	オーバーチュア	established loanword	no endings
+oxalis	オキザリス	established loanword
+oxidant	オキシダント	established loanword	no endings
+oxytocin	オキシトシン	established loanword
+ozone	オゾン	established loanword
+package	パッケージ	established loanword
+pageant	ページェント	established loanword
+pagoda	パゴダ	established loanword
+pajama	パジャマ	established loanword
+palladium	パラジウム	established loanword
+pantheon	パンテオン	established loanword
+pantsuit	パンツスーツ	established loanword	no endings
+papa	パパ	established loanword
+paparazzi	パパラッチ	established loanword	no endings
+paprika	パプリカ	established loanword
+paradise	パラダイス	established loanword	no endings
+parameter	パラメーター	established loanword
+parasite	パラサイト	established loanword
+parfait	パフェ	established loanword	no endings
+parisienne	パリジェンヌ	established loanword	no endings
+parmesan	パルメザン	established loanword
+parsec	パーセク	established loanword
+parsley	パセリ	established loanword	no endings
+partisan	パルチザン	established loanword
+pasta	パスタ	established loanword
+pastry	ペストリー	established loanword
+pate	パテ	established loanword	no endings
+pathos	パトス	established loanword
+patron	パトロン	established loanword
+peanut	ピーナッツ	established loanword	no endings
+pectin	ペクチン	established loanword
+pedantic	ペダンチック	established loanword
+penguin	ペンギン	established loanword
+penis	ペニス	established loanword
+pentane	ペンタン	established loanword
+pepperoni	ペパロニ	established loanword
+peptide	ペプチド	established loanword
+percentage	パーセンテージ	established loanword
+persona	ペルソナ	established loanword
+peseta	ペセタ	established loanword
+peso	ペソ	established loanword	no endings
+peta	ペタ	established loanword
+petunia	ペチュニア	established loanword
+peyote	ペヨーテ	established loanword	no endings
+pfennig	ペニヒ	established loanword	no endings
+phage	ファージ	established loanword
+pharaoh	ファラオ	established loanword	no endings
+phenol	フェノール	established loanword
+phenolphthalein	フェノールフタレイン	established loanword
+pheromone	フェロモン	established loanword
+philanthropy	フィランソロピー	established loanword	no endings
+phoenix	フェニックス	established loanword
+photon	フォトン	established loanword
+piccolo	ピッコロ	established loanword
+pickle	ピクルス	established loanword	no endings
+pilaf	ピラフ	established loanword
+pilates	ピラティス	established loanword	no endings
+pilsner	ピルスナー	established loanword
+pingpong	ピンポン	established loanword	no endings
+pinion	ピニオン	established loanword
+pipette	ピペット	established loanword
+piranha	ピラニア	established loanword
+pistachio	ピスタチオ	established loanword	no endings
+pizzeria	ピッツェリア	established loanword
+placebo	プラセボ	established loanword
+platinum	プラチナ	established loanword	no endings
+plutonium	プルトニウム	established loanword
+poem	ポエム	established loanword
+poinsettia	ポインセチア	established loanword
+polio	ポリオ	established loanword
+polo	ポロ	established loanword
+polonium	ポロニウム	established loanword
+poly	ポリ	established loanword	no endings
+polyacetylene	ポリアセチレン	established loanword
+polyamide	ポリアミド	established loanword
+polyester	ポリエステル	established loanword	no endings
+polyethylene	ポリエチレン	established loanword
+polymerase	ポリメラーゼ	established loanword	no endings
+polyp	ポリープ	established loanword	no endings
+polypropylene	ポリプロピレン	established loanword
+polystyrene	ポリスチレン	established loanword
+polyurethane	ポリウレタン	established loanword
+polyvinyl	ポリビニル	established loanword
+pomeranian	ポメラニアン	established loanword
+pompadour	ポンパドール	established loanword	no endings
+pony	ポニー	established loanword
+poplar	ポプラ	established loanword	no endings
+porno	ポルノ	established loanword
+pornography	ポルノグラフィー	established loanword
+portrait	ポートレート	established loanword
+poster	ポスター	established loanword
+potpourri	ポプリ	established loanword	no endings
+pottage	ポタージュ	established loanword	no endings
+pound	ポンド	established loanword	no endings
+prairie	プレーリー	established loanword	no endings
+prefab	プレハブ	established loanword
+prelude	プレリュード	established loanword
+premium	プレミアム	established loanword
+prima	プリマ	established loanword
+progesterone	プロゲステロン	established loanword
+prologue	プロローグ	established loanword
+promenade	プロムナード	established loanword
+promethium	プロメチウム	established loanword
+propeller	プロペラ	established loanword	no endings
+propylene	プロピレン	established loanword
+prostaglandin	プロスタグランジン	established loanword
+protease	プロテアーゼ	established loanword	no endings
+protocol	プロトコル	established loanword
+proton	プロトン	established loanword
+pulley	プーリー	established loanword
+puma	ピューマ	established loanword
+pump	ポンプ	established loanword	no endings
+puree	ピューレ	established loanword	no endings
+putty	パテ	established loanword	no endings
+pylori	ピロリ	established loanword
+quartet	カルテット	established loanword
+quasar	クエーサー	established loanword
+quiche	キッシュ	established loanword
+quick	クイック	established loanword
+quilt	キルト	established loanword
+quinine	キニーネ	established loanword	no endings
+quinoa	キヌア	established loanword
+rabbi	ラビ	established loanword
+radial	ラジアル	established loanword	no endings
+radiator	ラジエーター	established loanword
+radium	ラジウム	established loanword
+radon	ラドン	established loanword
+rake	レーキ	established loanword	no endings
+range	レンジ	established loanword
+ranger	レンジャー	established loanword
+rape	レイプ	established loanword
+rapport	ラポール	established loanword	no endings
+ratatouille	ラタトゥイユ	established loanword	no endings
+rattatouille	ラタトゥイユ	established loanword	no endings
+ravioli	ラビオリ	established loanword
+rayon	レーヨン	established loanword
+realist	リアリスト	established loanword
+rebate	リベート	established loanword
+receipt	レシート	established loanword
+recipe	レシピ	established loanword	no endings
+redirect	リダイレクト	established loanword
+regatta	レガッタ	established loanword	no endings
+reggae	レゲエ	established loanword	no endings
+relaxation	リラクゼーション	established loanword
+relay	リレー	established loanword
+renovation	リノベーション	established loanword
+repertoire	レパートリー	established loanword
+repertory	レパートリー	established loanword
+reportage	ルポルタージュ	established loanword	no endings
+requiem	レクイエム	established loanword
+retinol	レチノール	established loanword
+retrovirus	レトロウイルス	established loanword
+rhodium	ロジウム	established loanword
+rhubarb	ルバーブ	established loanword
+robot	ロボット	established loanword
+rococo	ロココ	established loanword
+rodeo	ロデオ	established loanword	no endings
+romantic	ロマンチック	established loanword
+rookie	ルーキー	established loanword
+rosette	ロゼット	established loanword	no endings
+rucksack	リュックサック	established loanword
+rupiah	ルピア	established loanword
+sabre	サーベル	established loanword	no endings
+sadism	サディズム	established loanword
+sadist	サディスト	established loanword
+safari	サファリ	established loanword	no endings
+sago	サゴ	established loanword
+salad	サラダ	established loanword	no endings
+salami	サラミ	established loanword
+salsa	サルサ	established loanword
+salvage	サルベージ	established loanword
+sapiens	サピエンス	established loanword	no endings
+sardine	サーディン	established loanword
+sari	サリー	established loanword	no endings
+satan	サタン	established loanword
+satin	サテン	established loanword
+sauerkraut	ザワークラウト	established loanword
+sauna	サウナ	established loanword
+sausage	ソーセージ	established loanword
+saute	ソテー	established loanword	no endings
+savanna	サバンナ	established loanword
+saxophone	サクソフォン	established loanword
+scalar	スカラー	established loanword
+scenario	シナリオ	established loanword
+scopolamine	スコポラミン	established loanword
+scuba	スキューバ	established loanword
+semolina	セモリナ	established loanword
+senior	シニア	established loanword	no endings
+sentiment	センチメント	established loanword
+sentimental	センチメンタル	established loanword
+sepia	セピア	established loanword
+sequential	シーケンシャル	established loanword	no endings
+sequoia	セコイア	established loanword
+serenade	セレナーデ	established loanword	no endings
+sesame	セサミ	established loanword	no endings
+shaman	シャーマン	established loanword
+shirt	シャツ	established loanword	no endings
+sievert	シーベルト	established loanword
+sitar	シタール	established loanword	no endings
+slalom	スラローム	established loanword
+snorkeling	シュノーケリング	established loanword
+sofa	ソファー	established loanword	no endings
+soiree	ソワレ	established loanword	no endings
+solitaire	ソリティア	established loanword
+solo	ソロ	established loanword	no endings
+sonata	ソナタ	established loanword	no endings
+soprano	ソプラノ	established loanword
+sorbet	ソルベ	established loanword	no endings
+sorghum	ソルガム	established loanword
+souffle	スフレ	established loanword	no endings
+spa	スパ	established loanword
+spacesuit	スペーススーツ	established loanword	no endings
+sponge	スポンジ	established loanword
+sport	スポーツ	established loanword	no endings
+sportswear	スポーツウエア	established loanword
+squall	スコール	established loanword
+stabilizer	スタビライザー	established loanword
+staccato	スタッカート	established loanword
+stadium	スタジアム	established loanword
+stainless	ステンレス	established loanword
+steak	ステーキ	established loanword	no endings
+steam	スチーム	established loanword
+steamboat	スチームボート	established loanword
+stegosaurus	ステゴサウルス	established loanword
+stereo	ステレオ	established loanword
+stew	シチュー	established loanword	no endings
+stewardess	スチュワーデス	established loanword
+sticker	ステッカー	established loanword
+stitch	ステッチ	established loanword
+stoic	ストイック	established loanword
+stollen	シュトーレン	established loanword
+stool	スツール	established loanword
+strawberry	ストロベリー	established loanword
+stroganoff	ストロガノフ	established loanword
+strontium	ストロンチウム	established loanword
+strychnine	ストリキニーネ	established loanword	no endings
+styrene	スチレン	established loanword
+submarine	サブマリン	established loanword
+subroutine	サブルーチン	established loanword
+sucrose	スクロース	established loanword	no endings
+suede	スエード	established loanword
+suit	スーツ	established loanword
+suite	スイート	established loanword	no endings
+surrealism	シュールレアリスム	established loanword
+sweater	セーター	established loanword
+sweatshirt	スウェットシャツ	established loanword	no endings
+sweet	スイート	established loanword
+swim	スイム	established loanword
+swimsuit	スイムスーツ	established loanword	no endings
+swing	スイング	established loanword
+switch	スイッチ	established loanword
+symmetry	シンメトリー	established loanword
+symposium	シンポジウム	established loanword
+synchro	シンクロ	established loanword
+syndicate	シンジケート	established loanword	no endings
+taekwondo	テコンドー	established loanword	no endings
+taffeta	タフタ	established loanword
+tailor	テーラー	established loanword
+tambourine	タンバリン	established loanword
+tantalum	タンタル	established loanword	no endings
+tarot	タロット	established loanword	no endings
+tart	タルト	established loanword	no endings
+tarte	タルト	established loanword	no endings
+teak	チーク	established loanword
+technocrat	テクノクラート	established loanword
+tellurium	テルル	established loanword	no endings
+tensor	テンソル	established loanword	no endings
+terrier	テリア	established loanword	no endings
+testosterone	テストステロン	established loanword
+theory	セオリー	established loanword
+theta	シータ	established loanword
+thiamin	チアミン	established loanword
+thinner	シンナー	established loanword
+thorium	トリウム	established loanword
+thoroughbred	サラブレッド	established loanword
+tiara	ティアラ	established loanword
+ticket	チケット	established loanword
+tilde	チルダ	established loanword	no endings
+timpani	ティンパニ	established loanword
+tiramisu	ティラミス	established loanword	no endings
+titanium	チタニウム	established loanword
+toluene	トルエン	established loanword
+tomato	トマト	established loanword	no endings
+tomatoe	トマト	established loanword	no endings
+ton	トン	established loanword
+toner	トナー	established loanword
+tonne	トン	established loanword
+toolbar	ツールバー	established loanword
+topaz	トパーズ	established loanword
+tornado	トルネード	established loanword
+torque	トルク	established loanword	no endings
+torso	トルソー	established loanword
+torte	トルテ	established loanword	no endings
+tortilla	トルティーヤ	established loanword
+tourism	ツーリズム	established loanword
+tourist	ツーリスト	established loanword
+tourmaline	トルマリン	established loanword
+towel	タオル	established loanword
+toxin	トキシン	established loanword
+trampoline	トランポリン	established loanword
+tranquilizer	トランキライザー	established loanword
+trauma	トラウマ	established loanword
+triage	トリアージ	established loanword
+triglyceride	トリグリセリド	established loanword
+trio	トリオ	established loanword
+tritium	トリチウム	established loanword
+troche	トローチ	established loanword	no endings
+truffle	トリュフ	established loanword	no endings
+tuba	チューバ	established loanword
+tulip	チューリップ	established loanword
+tuna	ツナ	established loanword
+tundra	ツンドラ	established loanword
+tunic	チュニック	established loanword
+turbine	タービン	established loanword
+tutor	チューター	established loanword
+tutu	チュチュ	established loanword
+tuxedo	タキシード	established loanword
+tweed	ツイード	established loanword
+tweet	ツイート	established loanword
+tweezer	ツイーザー	established loanword
+twill	ツイル	established loanword
+twin	ツイン	established loanword
+twist	ツイスト	established loanword
+tyrannosaurus	ティラノサウルス	established loanword
+tyre	タイヤ	established loanword	no endings
+ubiquitous	ユビキタス	established loanword
+ukulele	ウクレレ	established loanword	no endings
+ultra	ウルトラ	established loanword
+ultramodern	ウルトラモダン	established loanword
+undershirt	アンダーシャツ	established loanword	no endings
+union	ユニオン	established loanword
+unison	ユニゾン	established loanword
+uranium	ウラニウム	established loanword
+urethane	ウレタン	established loanword
+vaccine	ワクチン	established loanword
+valley	バレー	established loanword
+vanadium	バナジウム	established loanword
+variation	バリエーション	established loanword
+vegan	ビーガン	established loanword
+vegetarian	ベジタリアン	established loanword
+velour	ベロア	established loanword	no endings
+veneer	ベニヤ	established loanword
+ventilator	ベンチレーター	established loanword
+verbena	バーベナ	established loanword
+vermouth	ベルモット	established loanword	no endings
+vichyssoise	ビシソワーズ	established loanword
+vicuna	ビクーニャ	established loanword
+vintage	ビンテージ	established loanword
+viola	ビオラ	established loanword
+virtuoso	ビルトゥオーソ	established loanword
+virus	ウイルス	established loanword
+visa	ビザ	established loanword
+vitamin	ビタミン	established loanword
+vocabulary	ボキャブラリー	established loanword
+vodka	ウォッカ	established loanword
+volley	ボレー	established loanword
+volleyball	バレーボール	established loanword
+voltage	ボルテージ	established loanword
+volunteer	ボランティア	established loanword	no endings
+wadi	ワジ	established loanword	no endings
+wafer	ウエハー	established loanword
+waist	ウエスト	established loanword
+waistline	ウエストライン	established loanword
+waltz	ワルツ	established loanword
+warp	ワープ	established loanword
+washer	ワッシャー	established loanword
+weight	ウェイト	established loanword
+wetsuit	ウェットスーツ	established loanword	no endings
+wheelbase	ホイールベース	established loanword
+whey	ホエイ	established loanword	no endings
+whip	ホイップ	established loanword
+whiskey	ウイスキー	established loanword
+whisky	ウイスキー	established loanword
+whistle	ホイッスル	established loanword	no endings
+winker	ウインカー	established loanword
+yoga	ヨガ	established loanword
+yogurt	ヨーグルト	established loanword
+yttrium	イットリウム	established loanword
+zebra	ゼブラ	established loanword
+zero	ゼロ	established loanword	no endings
+zionism	シオニズム	established loanword
+zionist	シオニスト	established loanword
+zircon	ジルコン	established loanword	no endings
+zirconium	ジルコニウム	established loanword
+zither	ツィター	established loanword
+zombie	ゾンビ	established loanword	no endings
+zucchini	ズッキーニ	established loanword

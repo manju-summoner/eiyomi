@@ -105,8 +105,9 @@ def derive(word: str, dictionary: dict[str, str], bases, rules) -> tuple[str, st
 
     A split is used only if the rules read the word as they read the base plus the same
     ending, so that a word that only looks like base + ending keeps the rules' reading:
-    early is not ear + ly, government not govern + ment (ガバメント), listener not
-    listen + er (リスナー, not リッスナー)."""
+    early is not ear + ly, government not govern + ment (ガバメント). The check depends
+    on the model: listener, which the model read as a word of its own, is a row of the
+    dictionary since the model read it as listen + er (リッスナー)."""
     whole = None
     for base, ending, change in candidates(word):
         if base not in bases or base not in dictionary:
