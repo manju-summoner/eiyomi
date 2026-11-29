@@ -33,7 +33,7 @@ cd src
 python -m eiyomi.ui [--port N] [--no-browser]
 ```
 
-ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが英単語の単位ごとにどう読んだかを見られます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。
+ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが grapheme ごとにどう読んだかを見られます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。
 
 ## テスト
 
@@ -50,7 +50,7 @@ python -m unittest tests.test_eiyomi
 | スクリプト | 内容 |
 |---|---|
 | `train_joint.py` | graphone の n-gram モデル（`src/eiyomi/joint.tsv`）の学習 |
-| `align.py` | 英単語の単位と読みの音の対応付け（`train_joint.py` が使う） |
+| `align.py` | grapheme と読みの音の対応付け（`train_joint.py` が使う） |
 | `split.py` | データセットを train / dev / held-out に分ける |
 | `evaluate.py` | データセットの分割と外来語の一覧（`tools/eiyomi/loanwords.tsv`）での一致率の測定 |
 
