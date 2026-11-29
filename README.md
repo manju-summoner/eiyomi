@@ -2,9 +2,9 @@
 
 英単語からカタカナの読みを返すライブラリです。
 
-- 英単語を日本語の音の単位に直接変換します。英語の音素は経由しません
+- 英単語を日本語の音の単位に直接変換します
 - 変換は、graphone の 4-gram モデル（Bisani & Ney 2008 の論文から実装）、定着した表記に合わせる手書きの上書きのルール、例外辞書（`src/eiyomi/exceptions.tsv`）の組み合わせです
-- モデルは kanalizer-dataset の語に、Claude が読みを書き直したデータから作りました（[data](data/README.md)・[NOTICE](NOTICE)）。人が全部の読みを確かめたわけではありません
+- モデルは kanalizer-dataset の語に、Claude が読みを書き直したデータから作りました（[data](data/README.md)・[NOTICE](NOTICE)）
 
 ## 使い方
 
