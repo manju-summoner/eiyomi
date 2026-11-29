@@ -1,6 +1,6 @@
 """Train the graphone n-gram model of eiyomi (src/eiyomi/joint.tsv) from kanalizer-dataset.
 
-1. Units are aligned to phones as in extract.py (EM with the vowel constraint, then Viterbi).
+1. Units are aligned to phones with align.py (EM with the vowel constraint, then Viterbi).
 2. Graphone n-grams up to ORDER are counted over the aligned words (see eiyomi/joint.py);
    n-grams of order 2 and up seen fewer than PRUNE times are dropped, keeping the
    totals and type counts of their histories.
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import extract  # noqa: E402
+import align  # noqa: E402
 from eiyomi.engine import DEFAULT_UNITS, sort_units  # noqa: E402
 from eiyomi.joint import build  # noqa: E402
 
@@ -42,7 +42,7 @@ def main() -> None:
     args = parser.parse_args()
     args.readings = " ".join(args.readings.split())  # one header line, whatever the shell passed
     units = sort_units(DEFAULT_UNITS)
-    aligned, pairs = extract.align(args.train, units, extract.read_exclude(args.exclude))
+    aligned, pairs = align.align(args.train, units, align.read_exclude(args.exclude))
     model = build(aligned, args.order, args.prune, units)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     model.write(args.out, [

@@ -25,12 +25,11 @@ import re
 
 from . import phones as ph
 from . import suffixes
-from .engine import (MODES, Engine, Table, default_joint_path, default_table_path, load_bases,
-                     load_capitals, load_exceptions, load_whole)
+from .engine import Engine, default_joint_path, load_bases, load_capitals, load_exceptions, load_whole
 from .joint import JointModel
 
 __all__ = ["to_katakana", "split_words", "is_acronym", "spell_letters", "read_word", "read_ordinal",
-           "is_title", "TITLES", "MODES"]
+           "is_title", "TITLES"]
 
 # A word: letters, with apostrophes inside (it's, don't, Anthropic's). ’ is read as '.
 _WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
@@ -144,30 +143,9 @@ def is_title(word: str) -> bool:
 
 
 @lru_cache(maxsize=1)
-def _table() -> Table | None:
-    path = default_table_path()
-    return Table.load(path) if path.exists() else None
-
-
-@lru_cache(maxsize=1)
-def _joint() -> JointModel | None:
-    path = default_joint_path()
-    return JointModel.load(path) if path.exists() else None
-
-
-@lru_cache(maxsize=None)
-def _engine(mode: str) -> tuple[Engine, str]:
-    """The engine for a mode, loading only the data it uses, and the mode it runs in:
-    joint falls back to hybrid without joint.tsv, table and hybrid to hand without table.tsv.
-    (to_katakana with the dictionary also loads the joint engine in every mode when a word
-    may be a dictionary word plus a regular ending: see _derived.)"""
-    joint = _joint() if mode == "joint" else None
-    if mode == "joint" and joint is None:
-        mode = "hybrid"
-    table = _table() if mode in ("table", "hybrid") else None
-    if mode in ("table", "hybrid") and table is None:
-        mode = "hand"
-    return Engine(table=table, joint=joint), mode
+def _engine() -> Engine:
+    """The engine with the bundled model, loaded at the first reading."""
+    return Engine(JointModel.load(default_joint_path()))
 
 
 @lru_cache(maxsize=1)
@@ -199,22 +177,17 @@ def _capitals_word(word: str, exceptions: bool = True) -> bool:
 def _derived(lower: str) -> tuple[str, str, str] | None:
     """(base, ending, reading) of a lowercase word that is not in the dictionary but is a
     dictionary word plus a regular ending (responds = respond + s: レスポンズ), or None
-    (see suffixes.derive).
-
-    Whether the split is real is judged with the joint rules in every mode (falling back
-    as _engine does without joint.tsv), as the reading comes from the dictionary: the
-    other modes misread both the word and the base too often to tell (be + ed as bed)."""
+    (see suffixes.derive)."""
     if "'" in lower or lower in _exceptions():
         return None
-    return suffixes.derive(lower, _exceptions(), _bases(), lambda w: _rules_reading(w, "joint"))
+    return suffixes.derive(lower, _exceptions(), _bases(), _rules_reading)
 
 
 @lru_cache(maxsize=10_000)
-def _rules_reading(lower: str, mode: str) -> str:
+def _rules_reading(lower: str) -> str:
     """The reading of a lowercase word of letters without the dictionary. Cached, since
     _derived reads a word and its base before to_katakana falls back to the word."""
-    engine, mode = _engine(mode)
-    kana = ph.compose(engine.phones(lower, mode))
+    kana = ph.compose(_engine().phones(lower))
     return kana or spell_letters(lower)
 
 
@@ -227,7 +200,7 @@ def _check(word: str) -> str:
     return word
 
 
-def to_katakana(word: str, *, mode: str = "joint", exceptions: bool = True) -> str:
+def to_katakana(word: str, *, exceptions: bool = True) -> str:
     """Katakana reading of a word of letters A-Z (case is ignored).
 
     The word may have apostrophes inside (it's, don't, Anthropic's): a word that is
@@ -236,13 +209,11 @@ def to_katakana(word: str, *, mode: str = "joint", exceptions: bool = True) -> s
     A word that is not in the dictionary but is a dictionary word plus a regular ending
     (responds, persuading, scanned) is read as that word plus the ending (see _derived).
 
-    Always returns a non-empty string; raises ValueError only for a word that
-    is not of that form or for an unknown mode. mode is "joint" (default),
-    "hybrid", "table" or "hand" (see engine.py); exceptions=False skips the dictionary of exceptions.
+    Always returns a non-empty string; raises ValueError for a word that is not of that
+    form. The model (joint.tsv, see engine.py) is loaded at the first reading that needs it,
+    and a missing file raises OSError. exceptions=False skips the dictionary of exceptions.
     """
     lower = _check(word).lower()
-    if mode not in MODES:
-        raise ValueError(f"unknown mode {mode!r}")
     if exceptions:
         hit = _exceptions().get(lower)
         if hit is not None:
@@ -250,17 +221,17 @@ def to_katakana(word: str, *, mode: str = "joint", exceptions: bool = True) -> s
     if "'" in lower:
         base, ending = _split_ending(lower)
         if ending is None:
-            return to_katakana(lower.replace("'", ""), mode=mode, exceptions=exceptions)
+            return to_katakana(lower.replace("'", ""), exceptions=exceptions)
         if ending == "t":
             # n't: the n belongs to the ending (isn't = is + n't). An apostrophe left at the
             # end of the rest (x'n't) is not part of a word.
-            return to_katakana(base[:-1].rstrip("'"), mode=mode, exceptions=exceptions) + "ント"
-        return _attach(to_katakana(base, mode=mode, exceptions=exceptions), base, ending)
+            return to_katakana(base[:-1].rstrip("'"), exceptions=exceptions) + "ント"
+        return _attach(to_katakana(base, exceptions=exceptions), base, ending)
     if exceptions:
         derived = _derived(lower)
         if derived is not None:
             return derived[2]
-    return _rules_reading(lower, mode)
+    return _rules_reading(lower)
 
 
 def _split_ending(word: str) -> tuple[str, str | None]:
@@ -429,7 +400,7 @@ def _title_part(part: str, pos: str) -> str | None:
     return _attach(_title(base), base, ending)
 
 
-def _read_part(part: str, mode: str = "joint", exceptions: bool = True, pos: str = ALONE) -> str:
+def _read_part(part: str, exceptions: bool = True, pos: str = ALONE) -> str:
     """One part of split_words: a title in TITLES as a whole word (Mr, Dr's), spelled if it is an
     acronym (AI's: the part before the apostrophe; GPUs: the acronym and s, see
     _plural_base), converted otherwise. pos is where the part is in its word (ALONE,
@@ -445,11 +416,11 @@ def _read_part(part: str, mode: str = "joint", exceptions: bool = True, pos: str
     base = _plural_base(part, exceptions)
     if base is not None:
         if _capitals_word(base, exceptions):
-            return _attach(to_katakana(base, mode=mode, exceptions=exceptions), base, "s")
+            return _attach(to_katakana(base, exceptions=exceptions), base, "s")
         return _attach(spell_letters(base), base, "s", spelled=True)
     if is_acronym(part) and not _capitals_word(part, exceptions):
         return spell_letters(part)
-    return to_katakana(part, mode=mode, exceptions=exceptions)
+    return to_katakana(part, exceptions=exceptions)
 
 
 _TITLE_TOKEN = re.compile(r"[A-Za-z]+\.?")

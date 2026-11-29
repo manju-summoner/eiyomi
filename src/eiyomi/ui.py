@@ -1,8 +1,8 @@
 """A local web page for trying eiyomi: python -m eiyomi.ui [--port N] [--no-browser]
 
 Type English text, and each word of letters, ordinal in digits (1st) or title (Mr.)
-gets one row with its default reading and its reading in every mode; click a row to
-see how the joint mode read it, unit by unit. Standard library only; the server
+gets one row with its default reading and its reading without the dictionary; click a
+row to see how the model read it, unit by unit. Standard library only; the server
 listens on 127.0.0.1.
 """
 from __future__ import annotations
@@ -34,15 +34,13 @@ MAX_WORDS = 500
 MAX_WORD = 200
 # The largest request body accepted (MAX_TEXT characters of UTF-8 in JSON, with room to spare).
 MAX_BODY = 1_000_000
-# The order of the mode columns.
-SHOWN_MODES = ("joint", "hybrid", "table", "hand")
 
 
 @lru_cache(maxsize=50_000)
-def _reading(part: str, mode: str, exceptions: bool, pos: str = ALONE) -> str:
+def _reading(part: str, exceptions: bool, pos: str = ALONE) -> str:
     """The reading of one camel-case part, as read_word reads it (pos: where the part is
     in its word). Cached, since the page converts the whole text again at every edit."""
-    return _read_part(part, mode=mode, exceptions=exceptions, pos=pos)
+    return _read_part(part, exceptions=exceptions, pos=pos)
 
 
 def _special(token: str) -> tuple[str, str] | None:
@@ -77,7 +75,7 @@ def _dictionary(part: str, pos: str = ALONE) -> tuple[str, str] | None:
     plural = _plural_base(part)
     if plural is not None:
         # The plural of a word flagged "capitals" (CUDAs): the word and s.
-        return f"{plural.lower()} + s", _reading(part, "joint", True, pos)
+        return f"{plural.lower()} + s", _reading(part, True, pos)
     lower = part.lower().replace("’", "'")
     keys = [lower]
     if "'" in lower:
@@ -100,8 +98,8 @@ def _default(part: str, pos: str = ALONE) -> str:
     # A spelled part is read with the dictionary: without it, HTTPs (https) is the plural
     # of HTTP.
     if _dictionary(part, pos) is None and not _spelled(part, pos):
-        return _reading(part, "joint", False, pos)
-    return _reading(part, "joint", True, pos)
+        return _reading(part, False, pos)
+    return _reading(part, True, pos)
 
 
 def _words(text: str) -> list[str]:
@@ -148,7 +146,7 @@ def convert(text: str) -> dict:
         if special is not None:
             kind, kana = special
             rows.append({"word": word, "shortened": False, "default": kana,
-                         "modes": {m: kana for m in SHOWN_MODES}, "dictionary": [],
+                         "bare": kana, "dictionary": [],
                          "parts": [word], "acronyms": [], "special": kind})
             continue
         # A cut can leave an apostrophe at the end, which is not part of a word.
@@ -156,7 +154,7 @@ def convert(text: str) -> dict:
         parts = split_words(word)
         positions = part_positions(parts)
         both = list(zip(parts, positions))
-        # The columns without the dictionary split without it too (IoT: Io, T).
+        # The column without the dictionary splits without it too (IoT: Io, T).
         bare = _split_words(word, exceptions=False)
         bare_both = list(zip(bare, part_positions(bare)))
         dictionary = [{"part": hit[0], "kana": hit[1]} for p, q in both if (hit := _dictionary(p, q)) is not None]
@@ -165,7 +163,7 @@ def convert(text: str) -> dict:
             "shortened": shortened,
             # The same as read_word(word), from the cached readings.
             "default": "".join(_default(p, q) for p, q in both),
-            "modes": {m: "".join(_reading(p, m, False, q) for p, q in bare_both) for m in SHOWN_MODES},
+            "bare": "".join(_reading(p, False, q) for p, q in bare_both),
             "dictionary": dictionary,
             "parts": parts,
             "acronyms": [p for p, q in both if _spelled(p, q)],
@@ -173,7 +171,7 @@ def convert(text: str) -> dict:
         })
     if any(row["shortened"] for row in rows):
         notices.append(f"{MAX_WORD} 文字を超える語は、先頭の {MAX_WORD} 文字だけを読んでいます")
-    return {"rows": rows, "notices": notices, "modes": list(SHOWN_MODES)}
+    return {"rows": rows, "notices": notices}
 
 
 def _rule_info(rule) -> dict | None:
@@ -184,12 +182,12 @@ def _rule_info(rule) -> dict | None:
 
 
 def explain(word: str) -> dict:
-    """How the joint mode read each camel-case part of a word, unit by unit."""
-    engine, mode = _engine("joint")
+    """How the model read each camel-case part of a word, unit by unit."""
+    engine = _engine()
     special = _special(word)
     if special is not None:
         kind, kana = special
-        return {"word": word, "mode": mode, "default": kana, "parts": [{
+        return {"word": word, "default": kana, "parts": [{
             "part": word, "acronym": False, "spelled": kana, "dictionary": None, "ending": None,
             "rules": kana, "fallback": False, "steps": [], "special": kind}]}
     word = word[:MAX_WORD].rstrip("'’")
@@ -209,7 +207,7 @@ def explain(word: str) -> dict:
                 stem = (base[:-1] if ending == "t" else base).replace("'", "")
         steps = []
         # A title is not read by the model, so it has no units to show.
-        if mode == "joint" and title is None:
+        if title is None:
             for step in engine.joint_steps(stem):
                 steps.append({
                     "unit": step.unit,
@@ -231,12 +229,12 @@ def explain(word: str) -> dict:
             or _plural_base(part, exceptions=False) is not None)
         rules = (title if title is not None
                  else to_katakana(part, exceptions=False) if spelled_without_dictionary
-                 else _reading(part, "joint", False, pos))
+                 else _reading(part, False, pos))
         parts.append({
             "part": part,
             "acronym": spelled,
             "special": "敬称・略語" if title is not None else None,
-            "spelled": _reading(part, "joint", False, pos) if spelled else spell_letters(part),
+            "spelled": _reading(part, False, pos) if spelled else spell_letters(part),
             "dictionary": {"word": hit[0], "kana": hit[1]} if hit else None,
             # No ending is added when the whole part is a dictionary word (DON'T), nor
             # shown for a title, whose reading already has it (Dr's).
@@ -244,11 +242,10 @@ def explain(word: str) -> dict:
                        if ending and title is None and not (hit and hit[0] == lower) else None),
             "rules": rules,
             # The phones give no katakana, so the word is spelled letter by letter.
-            "fallback": title is None and not ph.compose(
-                engine.phones(stem, mode) if mode != "joint" else [p for s in steps for p in s["phones"].split()]),
+            "fallback": title is None and not ph.compose([p for s in steps for p in s["phones"].split()]),
             "steps": steps,
         })
-    return {"word": word, "mode": mode,
+    return {"word": word,
             "default": "".join(_default(p["part"], q) for p, q in zip(parts, positions)), "parts": parts}
 
 
@@ -442,11 +439,11 @@ tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
 <body>
 <main>
   <h1>eiyomi</h1>
-  <p class="lead">英語の綴りからカタカナの読みを返します。英字の並びを 1 語として、語ごとに読みを比べます。行をクリックすると joint の内訳を表示します。</p>
+  <p class="lead">英語の綴りからカタカナの読みを返します。英字の並びを 1 語として、語ごとに辞書ありと辞書なしの読みを並べます。行をクリックすると、モデルが綴りの単位ごとにどう読んだかを表示します。</p>
   <textarea id="text" spellcheck="false" placeholder="英文を入力（例: OpenAI released GPT and YouTube API）">OpenAI released GPT and YouTube API for station creators</textarea>
   <div class="legend">
     <span><span class="swatch" style="background:var(--diff)"></span>既定の読みと違う</span>
-    <span>mode の列は辞書なし。既定の読みは辞書あり</span>
+    <span>既定の読みは辞書あり</span>
   </div>
   <div class="card"><div id="table"></div></div>
   <div id="detail" class="card" hidden></div>
@@ -454,7 +451,6 @@ tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
 <script>
 const $ = (id) => document.getElementById(id);
 const MAX_TEXT = __MAX_TEXT__;
-const MODE_LABEL = { joint: "joint", hybrid: "hybrid", table: "table", hand: "hand" };
 const HOW_LABEL = { model: "モデル", unseen: "未知の単位（手書きのルール）", override: "上書きのルール", covered: "上書きのルールの範囲" };
 const SRC_LABEL = { phonics: "phonics", loanword: "loanword", tuned: "tuned" };
 let selected = null;
@@ -521,14 +517,11 @@ function renderTable(data) {
     return;
   }
   const head = el("tr", {}, el("th", {}, "語"), el("th", {}, "既定の読み"),
-    ...data.modes.map((m) => el("th", {}, MODE_LABEL[m])), el("th", {}, "辞書"), el("th", {}, "印"));
+    el("th", {}, "辞書なし"), el("th", {}, "辞書"), el("th", {}, "印"));
   const body = el("tbody");
   data.rows.forEach((row) => {
     const tr = el("tr", {}, el("td", { class: "word" }, row.word), el("td", { class: "default" }, row.default));
-    for (const m of data.modes) {
-      const v = row.modes[m];
-      tr.append(el("td", { class: v === row.default ? "" : "diff" }, v));
-    }
+    tr.append(el("td", { class: row.bare === row.default ? "" : "diff" }, row.bare));
     tr.append(el("td", {}, row.dictionary.map((d) => (row.parts.length > 1 || d.part !== row.word.toLowerCase().replace(/’/g, "'") ? d.part + ": " : "") + d.kana).join(" / ")));
     const tags = el("td", { class: "tags" });
     if (row.parts.length > 1) tags.append(el("span", { class: "tag" }, "分割 " + row.parts.join(" | ")));
@@ -570,7 +563,6 @@ function renderDetail(data) {
   const box = $("detail");
   box.hidden = false;
   box.replaceChildren(el("h2", {}, "内訳: " + data.word + " → " + data.default));
-  if (data.mode !== "joint") box.append(el("p", { class: "warn" }, "joint.tsv が無いので、joint の内訳は出せません（" + data.mode + " で読んでいます）"));
   for (const part of data.parts) {
     const sec = el("div", { class: "part" });
     if (data.parts.length > 1) sec.append(el("h3", {}, part.part));

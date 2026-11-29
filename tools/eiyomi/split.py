@@ -6,8 +6,8 @@ readings; see train_joint.py).
 The split depends only on the word and the salt, not on the order of the lines,
 so it stays the same when the file is re-downloaded or reordered.
 Held-out is for the final measurement only: rule tuning must not read it, and a
-table or model used to measure on dev / held-out must be built from train.jsonl
-(the bundled ones are built from the whole dataset, see extract.py).
+model used to measure on dev / held-out must be built from train.jsonl (the bundled
+one is built from the whole dataset, see train_joint.py).
 
 Usage: python tools/eiyomi/split.py DATASET.jsonl OUT_DIR
 Writes OUT_DIR/train.jsonl, dev.jsonl and heldout.jsonl and prints the counts

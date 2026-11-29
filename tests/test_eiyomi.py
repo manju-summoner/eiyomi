@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import eiyomi  # noqa: E402
 from eiyomi import phones as ph  # noqa: E402
-from eiyomi.engine import MODES, Engine, Table, default_joint_path, default_table_path  # noqa: E402
+from eiyomi.engine import Engine, default_joint_path  # noqa: E402
 from eiyomi.joint import JointModel, build  # noqa: E402
 from eiyomi.hand_rules import RULES  # noqa: E402
 
@@ -38,11 +38,10 @@ class TotalityTest(unittest.TestCase):
         self.assertEqual(out, eiyomi.to_katakana(word, **kwargs), (word, kwargs))
         return out
 
-    def test_random_words_every_mode(self):
+    def test_random_words(self):
         for word in random_words(seed=20261128, count=1500):
-            for mode in MODES:
-                for exceptions in (True, False):
-                    self.check(word, mode=mode, exceptions=exceptions)
+            for exceptions in (True, False):
+                self.check(word, exceptions=exceptions)
 
     def test_all_words_up_to_three_letters(self):
         for size in (1, 2, 3):
@@ -56,19 +55,17 @@ class TotalityTest(unittest.TestCase):
                  # Long words that were slow (quadratic or cubic in the length) in review.
                  "oe" * 1000, "iate" * 500, "w" * 3000]
         for word in words:
-            for mode in MODES:
-                self.check(word, mode=mode)
+            self.check(word)
 
     def test_case_is_ignored(self):
         for word in random_words(seed=7, count=200):
             self.assertEqual(eiyomi.to_katakana(word), eiyomi.to_katakana(word.lower()))
 
     def test_fresh_engine_gives_the_same_output(self):
-        engine = Engine(table=Table.load(default_table_path()), joint=JointModel.load(default_joint_path()))
+        engine = Engine(JointModel.load(default_joint_path()))
         for word in random_words(seed=11, count=300):
-            for mode in MODES:
-                self.assertEqual(ph.compose(engine.phones(word.lower(), mode)) or eiyomi.spell_letters(word),
-                                 eiyomi.to_katakana(word, mode=mode, exceptions=False))
+            self.assertEqual(ph.compose(engine.phones(word.lower())) or eiyomi.spell_letters(word),
+                             eiyomi.to_katakana(word, exceptions=False))
 
     def test_same_output_in_fresh_processes(self):
         # Set iteration and hashing must not leak into the output.
@@ -76,7 +73,7 @@ class TotalityTest(unittest.TestCase):
                 "rng = random.Random(17)\n"
                 "words = [''.join(rng.choice(string.ascii_lowercase) for _ in range(rng.randint(1, 15)))"
                 " for _ in range(150)]\n"
-                "out = [eiyomi.to_katakana(w, mode=m) for w in words for m in eiyomi.MODES]\n"
+                "out = [eiyomi.to_katakana(w, exceptions=e) for w in words for e in (True, False)]\n"
                 "print(hashlib.sha256('\\n'.join(out).encode()).hexdigest())")
         digests = set()
         for seed in ("1", "999"):
@@ -85,16 +82,6 @@ class TotalityTest(unittest.TestCase):
                                     capture_output=True, text=True, check=True)
             digests.add(result.stdout.strip())
         self.assertEqual(len(digests), 1, digests)
-
-    def test_unknown_mode_raises_even_for_a_dictionary_word(self):
-        for word in ("the", "code"):
-            with self.assertRaises(ValueError, msg=word):
-                eiyomi.to_katakana(word, mode="bogus")
-
-    def test_default_mode_is_joint(self):
-        self.assertTrue(default_joint_path().exists())
-        for word in random_words(seed=13, count=50):
-            self.assertEqual(eiyomi.to_katakana(word), eiyomi.to_katakana(word, mode="joint"))
 
     def test_invalid_input_raises_value_error(self):
         for bad in ["", "abc1", "a b", "naïve", "カナ", "a-b", None, 3]:
@@ -147,11 +134,9 @@ class RulesTest(unittest.TestCase):
         from eiyomi.engine import load_exceptions
         src = ROOT / "src" / "eiyomi"
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ("table.tsv", "exceptions.tsv", "joint.tsv"):
+            for name in ("exceptions.tsv", "joint.tsv"):
                 text = (src / name).read_text(encoding="utf-8")
                 (Path(tmp) / name).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
-            self.assertEqual(Table.load(Path(tmp) / "table.tsv").entries,
-                             Table.load(src / "table.tsv").entries)
             self.assertEqual(load_exceptions(Path(tmp) / "exceptions.tsv"),
                              load_exceptions(src / "exceptions.tsv"))
             a, b = JointModel.load(Path(tmp) / "joint.tsv"), JointModel.load(src / "joint.tsv")
@@ -159,10 +144,9 @@ class RulesTest(unittest.TestCase):
                              (b.order, b.units, b.counts, b.totals, b.types))
 
     def test_data_files_have_provenance(self):
-        for path in (default_table_path(), default_joint_path()):
-            head = path.read_text(encoding="utf-8").splitlines()[:6]
-            self.assertTrue(any("kanalizer-dataset" in line for line in head), path)
-            self.assertTrue(any("MIT" in line for line in head), path)
+        head = default_joint_path().read_text(encoding="utf-8").splitlines()[:6]
+        self.assertTrue(any("kanalizer-dataset" in line for line in head))
+        self.assertTrue(any("MIT" in line for line in head))
 
 
 class JointTest(unittest.TestCase):
@@ -191,15 +175,13 @@ class JointTest(unittest.TestCase):
         }
         for word, kana in cases.items():
             self.assertEqual(eiyomi.to_katakana(word, exceptions=False), kana, word)
-        # The rewr- rule comes before the other ew rules, so it applies in the hand mode too.
-        self.assertEqual(eiyomi.to_katakana("rewrite", mode="hand", exceptions=False), "リライト")
 
     def test_unseen_unit_is_read_with_hand_rules(self):
         aligned = [("ab", ("a", "b"), (("a",), ("b",)))] * 3
         model = build(aligned, order=4, prune=1, units=())
         self.assertEqual(model.candidates("x"), [])
         engine = Engine(joint=model)
-        self.assertEqual(engine.phones("axb", "joint"), ["a"] + engine.phones("x", "hand") + ["b"])
+        self.assertEqual(engine.phones("axb"), ["a"] + engine.hand_phones("x") + ["b"])
 
     def test_overlapping_override_rules_do_not_read_a_unit_twice(self):
         from eiyomi.rules import Rule
@@ -207,13 +189,13 @@ class JointTest(unittest.TestCase):
         model = build(aligned, order=4, prune=1, units=())
         rules = RULES + [Rule("ab", "k a", src="tuned", override=True),
                          Rule("b", "p", src="tuned", override=True)]
-        self.assertEqual(Engine(rules=rules, joint=model).phones("ab", "joint"), ["k", "a"])
+        self.assertEqual(Engine(rules=rules, joint=model).phones("ab"), ["k", "a"])
 
     def test_cache_is_bounded(self):
         model = JointModel.load(default_joint_path(), cache_size=1000)
-        first = [ph.compose(Engine(joint=model).phones(w.lower(), "joint")) for w in random_words(5, 50)]
+        first = [ph.compose(Engine(joint=model).phones(w.lower())) for w in random_words(5, 50)]
         self.assertLessEqual(len(model._cache), 1000)
-        again = [ph.compose(Engine(joint=model).phones(w.lower(), "joint")) for w in random_words(5, 50)]
+        again = [ph.compose(Engine(joint=model).phones(w.lower())) for w in random_words(5, 50)]
         self.assertEqual(first, again)
 
 
@@ -233,7 +215,7 @@ class EvaluateTest(unittest.TestCase):
                                     for w in (heldout, upper.upper(), other)), encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools" / "eiyomi" / "evaluate.py"), "--jsonl", str(path),
-                 "--loanwords", "none", "--modes", "hand", "--error-mode", "hand", "--errors", "5"],
+                 "--loanwords", "none", "--errors", "5"],
                 capture_output=True, text=True, encoding="utf-8", check=True)
         self.assertIn("2 errors of held-out words are not printed", result.stdout)
         self.assertNotIn(heldout + "\t", result.stdout)
@@ -244,11 +226,11 @@ class EvaluateTest(unittest.TestCase):
     def test_word_list_keeps_a_row_for_the_word_word(self):
         sys.path.insert(0, str(ROOT / "tools" / "eiyomi"))
         import evaluate
-        import extract
+        import align
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "list.tsv"
             path.write_bytes("# comment\r\nword\tkana\tnote\r\ncat\tキャット\t\r\nword\tワード\t\r\n".encode("utf-8"))
-            self.assertEqual(extract.read_exclude(path), {"cat", "word"})
+            self.assertEqual(align.read_exclude(path), {"cat", "word"})
             self.assertEqual([w for w, _ in evaluate.read_loanwords(path)], ["cat", "word"])
 
 
@@ -262,7 +244,7 @@ class UiTest(unittest.TestCase):
         for word in words:
             steps = engine.joint_steps(word)
             self.assertEqual("".join(s.unit for s in steps), word)
-            self.assertEqual([p for s in steps for p in s.phones], engine.phones(word, "joint"), word)
+            self.assertEqual([p for s in steps for p in s.phones], engine.phones(word), word)
             for s in steps:
                 self.assertIn(s.how, ("model", "unseen", "override", "covered"))
                 self.assertEqual(s.rule is not None, s.how in ("override", "covered"), (word, s))
@@ -304,9 +286,8 @@ class UiTest(unittest.TestCase):
         self.assertEqual(openai["default"], eiyomi.read_word("OpenAI"))
         self.assertEqual(the["dictionary"], [{"part": "the", "kana": "ザ"}])
         self.assertEqual(the["default"], "ザ")
-        self.assertEqual(the["modes"]["joint"], eiyomi.to_katakana("the", exceptions=False))
-        self.assertEqual(api["modes"]["hand"], "エーピーアイ")
-        self.assertEqual(set(openai["modes"]), set(MODES))
+        self.assertEqual(the["bare"], eiyomi.to_katakana("the", exceptions=False))
+        self.assertEqual(api["bare"], "エーピーアイ")
         self.assertEqual(data["notices"], [])
         # Each limit says what was left out.
         self.assertEqual(len(ui.convert("a " * (ui.MAX_WORDS + 1))["notices"]), 1)
@@ -331,8 +312,8 @@ class UiTest(unittest.TestCase):
         self.assertEqual(ui.convert("doesn't")["rows"][0]["dictionary"], [{"part": "does", "kana": "ダズ"}])
         self.assertEqual(ui.explain("doesn't")["parts"][0]["dictionary"], {"word": "does", "kana": "ダズ"})
         self.assertEqual(ui.convert("YOU'RE")["rows"][0]["acronyms"], [])
-        # A new word is decoded once for the default reading and the joint column.
-        engine, _ = eiyomi._engine("joint")
+        # A new word is decoded once for the default reading and the column without the dictionary.
+        engine = eiyomi._engine()
         calls = []
         decode = engine.joint.decode
         engine.joint.decode = lambda w: calls.append(w) or decode(w)
@@ -482,8 +463,7 @@ class ApostropheTest(unittest.TestCase):
                           word + "'" + ending + "'n't"):
                     out = eiyomi.read_word(w)
                     self.assertTrue(KATAKANA.fullmatch(out), (w, out))
-                    for mode in MODES:
-                        self.assertTrue(KATAKANA.fullmatch(eiyomi.to_katakana(w, mode=mode, exceptions=False)), w)
+                    self.assertTrue(KATAKANA.fullmatch(eiyomi.to_katakana(w, exceptions=False)), w)
 
     def test_endings_through_the_rules(self):
         # Words not in the dictionary, in capitals and with ch read as k.
@@ -513,8 +493,8 @@ class CommonWordTest(unittest.TestCase):
             self.assertEqual(eiyomi.to_katakana(word, exceptions=False), kana, word)
 
     def test_common_words(self):
-        # me: in the dictionary, so hybrid (used without joint.tsv) reads it ミー too.
-        self.assertEqual(eiyomi.to_katakana("me", mode="hybrid"), "ミー")
+        # me: in the dictionary.
+        self.assertEqual(eiyomi.to_katakana("me"), "ミー")
         cases = {"be": "ビー", "he": "ヒー", "she": "シー", "go": "ゴー", "no": "ノー", "so": "ソー",
                  "does": "ダズ", "those": "ゾーズ", "once": "ワンス", "tuning": "チューニング", "or": "オア",
                  "would": "ウッド", "their": "ゼア", "word": "ワード"}
@@ -692,9 +672,7 @@ class SuffixTest(unittest.TestCase):
         for word, kana in self.DROPPED_ROWS.items():
             self.assertNotIn(word, dictionary, word)
             self.assertIsNotNone(eiyomi._derived(word), word)
-            # In every mode, as the rows were: the split is judged with the joint rules.
-            for mode in MODES:
-                self.assertEqual(eiyomi.to_katakana(word, mode=mode), kana, (word, mode))
+            self.assertEqual(eiyomi.to_katakana(word), kana, word)
             # In capitals before 's, a form is read as a word (as the rows were), not spelled.
             self.assertEqual(eiyomi.read_word(word.upper() + "'S"),
                              eiyomi._attach(kana, word, "s"), word)
@@ -702,12 +680,11 @@ class SuffixTest(unittest.TestCase):
     def test_evaluate_reads_the_endings(self):
         sys.path.insert(0, str(ROOT / "tools" / "eiyomi"))
         import evaluate
-        engine = Engine(table=Table.load(default_table_path()), joint=JointModel.load(default_joint_path()))
+        engine = Engine(JointModel.load(default_joint_path()))
         scorer = evaluate.Scorer(engine, eiyomi._exceptions())
-        for mode in MODES:
-            self.assertEqual(scorer.convert("responds", mode, True), "レスポンズ", mode)
-        self.assertEqual(scorer.convert("responds", "joint", False), "リスポンズ")
-        self.assertEqual(scorer.convert("early", "joint", True), "アーリー")
+        self.assertEqual(scorer.convert("responds", True), "レスポンズ")
+        self.assertEqual(scorer.convert("responds", False), "リスポンズ")
+        self.assertEqual(scorer.convert("early", True), "アーリー")
 
     def test_endings(self):
         cases = {
@@ -764,10 +741,7 @@ class SuffixTest(unittest.TestCase):
         for word in ["nother", "deserted", "early", "government", "listener", "noted", "themed", "hissed",
                      "weed", "assed", "bed", "earring"]:
             self.assertIsNone(eiyomi._derived(word), word)
-            # Not in the other modes either, which misread the word and the base alike.
-            for mode in MODES:
-                self.assertEqual(eiyomi.to_katakana(word, mode=mode),
-                                 eiyomi.to_katakana(word, mode=mode, exceptions=False), (word, mode))
+            self.assertEqual(eiyomi.to_katakana(word), eiyomi.to_katakana(word, exceptions=False), word)
         self.assertEqual(eiyomi._derived("leads")[:2], ("lead", "s"))
         self.assertEqual(eiyomi._derived("noticed")[:2], ("notice", "ed"))
 
@@ -800,8 +774,6 @@ class SuffixTest(unittest.TestCase):
     def test_not_without_the_dictionary(self):
         # The bases come from the dictionary, so exceptions=False reads with the rules alone.
         self.assertEqual(eiyomi.to_katakana("responds", exceptions=False), "リスポンズ")
-        for mode in MODES:
-            self.assertTrue(KATAKANA.fullmatch(eiyomi.to_katakana("responds", mode=mode)), mode)
 
     def test_bases(self):
         from eiyomi.engine import load_bases
@@ -894,8 +866,8 @@ class TechnicalTermTest(unittest.TestCase):
         row = ui.convert("IoT")["rows"][0]
         self.assertEqual((row["parts"], row["dictionary"], row["default"]),
                          (["IoT"], [{"part": "iot", "kana": "アイオーティー"}], "アイオーティー"))
-        # The columns without the dictionary split without it (Io, T).
-        self.assertEqual(row["modes"]["joint"], eiyomi.to_katakana("Io", exceptions=False) + "ティー")
+        # The column without the dictionary splits without it (Io, T).
+        self.assertEqual(row["bare"], eiyomi.to_katakana("Io", exceptions=False) + "ティー")
 
     def test_software_names(self):
         cases = {"Ubuntu": "ウブントゥ", "Redis": "レディス", "Nginx": "エンジンエックス", "Azure": "アジュール",

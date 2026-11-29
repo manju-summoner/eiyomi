@@ -122,8 +122,7 @@ RULES: list[Rule] = [
     P("ey", "i :", right="#"),
     P("ey", "e i"),
     T("ew", "i", left="#r", right="r", override=True,
-      note="re + wr (rewrite, rewrap): ew is one unit, and the model read its w (リウライト); "
-           "before the ew rules below so that it applies in the hand mode too"),
+      note="re + wr (rewrite, rewrap): ew is one unit, and the model read its w (リウライト)"),
     P("ew", "u :", left="[rlj]|ch"),
     P("ew", "y u :"),
     P("eu", "y u :"),

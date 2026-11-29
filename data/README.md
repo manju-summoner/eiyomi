@@ -1,6 +1,6 @@
 # eiyomi のデータ
 
-eiyomi のモデルと表を作ったデータと、読みを測るのに使った語の一覧。ライセンスは MIT License（[LICENSE](LICENSE)）。
+eiyomi のモデルを作ったデータと、読みを測るのに使った語の一覧。ライセンスは MIT License（[LICENSE](LICENSE)）。
 
 読みはどれも Claude（Anthropic の LLM）が書いた。人が全部の読みを確かめたわけではないので、正解のデータではなく、方針に沿った読みの一例として使うこと。
 
@@ -10,11 +10,10 @@ eiyomi のモデルと表を作ったデータと、読みを測るのに使っ�
 
 - 1 行に 1 語で、`{"word": "orchid", "kata": ["オーキッド"]}` の形。`word` は小文字で、`kata` の読みはいつも 1 つ（カタカナと長音符「ー」だけ）
 - 読みは、Claude が [guide.md](guide.md) の方針で付けた（大半は Claude Sonnet。先に試した 5,190 語（試行の 3,190 語と、UniDic に載っている外来語から選んだ 2,000 語。UniDic の読みはモデルに渡していない）は Claude Opus）。kanalizer-dataset の元の読みは、比べるときにだけ使った
-- 同梱のモデル（`src/eiyomi/joint.tsv`）と表（`src/eiyomi/table.tsv`）は、このファイルの全体から作った
+- 同梱のモデル（`src/eiyomi/joint.tsv`）は、このファイルの全体から作った
 
   ```
   python tools/eiyomi/train_joint.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
-  python tools/eiyomi/extract.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
   ```
 
 - SHA-256: `4a3db0c75ec8743961ade1e0087a2ef4612d092714a2f274aec23c612b41abe8`

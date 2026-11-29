@@ -45,8 +45,8 @@ class Rule:
     left: str = ""
     right: str = ""
     src: str = "phonics"
-    # In the hybrid mode, override rules are applied before the extracted table; in the
-    # joint mode, they replace the model's phones of the units they cover.
+    # Override rules replace the model's phones of the units they cover
+    # (engine.Engine.joint_steps).
     override: bool = False
     note: str = ""
     _left_re: re.Pattern = field(init=False, repr=False, compare=False)

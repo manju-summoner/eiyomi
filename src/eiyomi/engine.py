@@ -1,26 +1,20 @@
-"""Conversion of a lowercase word to phones with the hand rules and the extracted table.
+"""Conversion of a lowercase word to phones with the joint model and the hand rules.
 
-Modes:
-  "hand"    the hand-written rules only
-  "table"   the extracted table, spelling unit by unit
-  "hybrid"  hand rules marked override first, then the table, then the other hand rules
-  "joint"   the graphone n-gram model (joint.py), then the hand rules marked override
-            replace the phones of the units they cover; a unit the model has never
-            seen is read with the hand rules
+The graphone n-gram model (joint.py) reads the word; then the hand rules marked override
+replace the phones of the units they cover, and a unit the model has never seen is read
+with the hand rules.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import phones as ph
 from .hand_rules import RULES
 from .rules import Rule, RuleSet
 
-MODES = ("hand", "table", "hybrid", "joint")
 _DIR = Path(__file__).resolve().parent
 
-# Spelling units of the table: chunks read as one unit, matched longest first.
+# Spelling units of the model: chunks read as one unit, matched longest first.
 # Any other letter is a unit by itself.
 DEFAULT_UNITS = (
     "tch", "dge", "igh",
@@ -43,104 +37,24 @@ def segment(text: str, i: int, units) -> str:
     return text[i]
 
 
-def context(text: str, start: int, end: int, features) -> str:
-    """Letters around text[start:end], in the order of features (R1 = the letter after)."""
-    chars = []
-    for f in features:
-        n = int(f[1:])
-        j = start - n if f[0] == "L" else end - 1 + n
-        chars.append(text[j] if 0 <= j < len(text) else "#")
-    return "".join(chars)
-
-
-class Table:
-    """Outputs of spelling units extracted from data, keyed by a growing context.
-
-    The context of a unit is read in the order given by `features`
-    (R1 L1 R2 L2...: the letter after the unit, the letter before it, ...).
-    A key exists only where its output differs from the shorter context's,
-    or where a longer context below it does; lookup walks down while keys exist.
-    """
-
-    def __init__(self, features, units, entries: dict[str, tuple[str, ...]]) -> None:
-        self.features = list(features)
-        self.units = sort_units(units)
-        self.entries = entries
-
-    @classmethod
-    def load(cls, path: Path) -> "Table":
-        features: list[str] = []
-        units: list[str] = []
-        entries: dict[str, tuple[str, ...]] = {}
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                line = line.rstrip("\r\n")
-                if line.startswith("#"):
-                    if line.startswith("# features:"):
-                        features = line.split(":", 1)[1].split()
-                    elif line.startswith("# units:"):
-                        units = line.split(":", 1)[1].split()
-                    continue
-                if not line or line.startswith("unit\t"):
-                    continue
-                unit, ctx, out, count = line.split("\t")[:4]
-                entries[unit + ":" + ctx] = (tuple(ph.tokens("" if out == "-" else out)), int(count))
-        if not features:
-            raise ValueError(f"{path}: no '# features:' line")
-        return cls(features, units, entries)
-
-    def unit_at(self, text: str, i: int) -> str:
-        return segment(text, i, self.units)
-
-    def lookup(self, text: str, i: int, unit: str) -> tuple[tuple[str, ...], int] | None:
-        """(phones, count of the deepest matching context), or None for an unknown unit."""
-        best = self.entries.get(unit + ":")
-        if best is None:
-            return None
-        ctx = context(text, i, i + len(unit), self.features)
-        for d in range(1, len(ctx) + 1):
-            hit = self.entries.get(unit + ":" + ctx[:d])
-            if hit is None:
-                break
-            best = hit
-        return best
-
-
 class Engine:
-    def __init__(self, rules=RULES, table: Table | None = None, joint=None) -> None:
+    def __init__(self, joint, rules=RULES) -> None:
+        self.joint = joint
         self.hand = RuleSet(rules)
         self.override = RuleSet([r for r in rules if r.override])
-        self.table = table
-        self.joint = joint
 
-    def phones(self, word: str, mode: str = "hybrid") -> list[str]:
+    def phones(self, word: str) -> list[str]:
         """Phones for a lowercase word of letters a-z."""
-        if mode not in MODES:
-            raise ValueError(f"unknown mode {mode!r}")
-        if mode == "joint":
-            if self.joint is None:
-                raise ValueError("no joint model loaded")
-            return self._joint_phones(word)
-        if mode != "hand" and self.table is None:
-            raise ValueError("no table loaded")
+        return [p for step in self.joint_steps(word) for p in step.phones]
+
+    def hand_phones(self, word: str) -> list[str]:
+        """Phones for a lowercase word of letters a-z with the hand rules only (how the
+        joint reading reads a unit the model has never seen)."""
         text = "#" + word + "#"
         out: list[str] = []
         i = 1
         end = len(text) - 1
         while i < end:
-            if mode == "hybrid":
-                rule = self.override.match(text, i)
-                if rule is not None:
-                    out.extend(rule.phones)
-                    i += len(rule.chunk)
-                    continue
-            if mode != "hand":
-                unit = self.table.unit_at(text, i)
-                hit = self.table.lookup(text, i, unit)
-                if hit is not None:
-                    out.extend(hit[0])
-                    i += len(unit)
-                    continue
             rule = self.hand.match(text, i)
             if rule is None:
                 # Unreachable with the default rules (every letter has a default);
@@ -151,14 +65,9 @@ class Engine:
             i += len(rule.chunk)
         return out
 
-    def _joint_phones(self, word: str) -> list[str]:
-        return [p for step in self.joint_steps(word) for p in step.phones]
-
     def joint_steps(self, word: str) -> list["JointStep"]:
-        """The joint mode unit by unit, for a lowercase word: what the model read and
-        what replaced it. The phones of the steps, joined, are the joint mode's phones."""
-        if self.joint is None:
-            raise ValueError("no joint model loaded")
+        """The reading unit by unit, for a lowercase word: what the model read and what
+        replaced it. The phones of the steps, joined, are the phones of the word."""
         units, emits = self.joint.decode(word)
         text = "#" + word + "#"
         starts = []
@@ -169,7 +78,7 @@ class Engine:
         steps = [JointStep(unit, tuple(emit), tuple(emit)) for unit, emit in zip(units, emits)]
         for step in steps:
             if not self.joint.candidates(step.unit):
-                step.phones = tuple(self.phones(step.unit, "hand"))
+                step.phones = tuple(self.hand_phones(step.unit))
                 step.how = "unseen"
         # Override rules that start and end at unit boundaries replace the phones of the
         # units they cover. A rule that starts inside the span of an earlier rule is
@@ -199,7 +108,7 @@ class Engine:
 
 @dataclass
 class JointStep:
-    """One spelling unit of the joint mode.
+    """One spelling unit of a reading (Engine.joint_steps).
 
     model   the phones the model gave the unit
     phones  the phones used in the output
@@ -216,10 +125,6 @@ class JointStep:
 
 def default_joint_path() -> Path:
     return _DIR / "joint.tsv"
-
-
-def default_table_path() -> Path:
-    return _DIR / "table.tsv"
 
 
 def _exception_rows(path: Path | None = None):

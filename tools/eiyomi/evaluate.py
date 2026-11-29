@@ -1,6 +1,6 @@
 """Measure eiyomi on dev / held-out splits of kanalizer-dataset and on the loanword list.
 
-Metrics, per mode (hand / table / hybrid / joint):
+Metrics:
   exact   the output equals one of the readings
   norm    exact after normalizing the spelling variants named for the variant
           policy: final ー, ヴ/ブ, ティ/チ (テュ/チュ), ウィ/ウイ (ウェ/ウエ, ウォ/ウオ)
@@ -9,17 +9,17 @@ Metrics, per mode (hand / table / hybrid / joint):
 
 Usage:
   python tools/eiyomi/evaluate.py [--jsonl SPLIT_DIR/dev.jsonl ...] [--loanwords tools/eiyomi/loanwords.tsv]
-         [--table src/eiyomi/table.tsv] [--joint src/eiyomi/joint.tsv] [--errors N]
+         [--joint src/eiyomi/joint.tsv] [--errors N]
 --errors prints the first N wrong words of each input, leaving out the words
 of the held-out split (split.bucket of the word as written or in lowercase),
 which must not be looked at while tuning.
 
-The bundled model and table were trained on all the words of kanalizer-dataset (with
+The bundled model was trained on all the words of kanalizer-dataset (with
 rewritten readings, dataset_relabeled.jsonl; see train_joint.py), which has every word
 of the dev / held-out splits and of the loanword list, so the default figures are not
-those of unseen words: for those, split the same file with split.py and pass --joint /
---table of a model trained on its train.jsonl (with --exclude tools/eiyomi/loanwords.tsv
-for the list). The references of dev / held-out are the readings of the file that was
+those of unseen words: for those, split the same file with split.py and pass --joint
+of a model trained on its train.jsonl (with --exclude tools/eiyomi/loanwords.tsv for the
+list). The references of dev / held-out are the readings of the file that was
 split.
 """
 import argparse
@@ -35,8 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import split  # noqa: E402
 from eiyomi import phones as ph, spell_letters, suffixes  # noqa: E402
-from eiyomi.engine import (MODES, Engine, Table, default_joint_path, default_table_path, load_bases,  # noqa: E402
-                           load_exceptions)
+from eiyomi.engine import Engine, default_joint_path, load_bases, load_exceptions  # noqa: E402
 from eiyomi.joint import JointModel  # noqa: E402
 
 _VARIANTS = [
@@ -95,7 +94,7 @@ def read_loanwords(path: Path) -> list[tuple[str, list[str]]]:
 
 
 def trained_on_whole_dataset(path: Path) -> bool:
-    """Whether the header of a table or model made by extract.py or train_joint.py says it
+    """Whether the header of a model made by train_joint.py says it
     was built from the whole dataset (dataset.jsonl, or dataset_relabeled.jsonl with the
     same words), not from a split."""
     with open(path, encoding="utf-8") as f:
@@ -108,32 +107,27 @@ class Scorer:
         self.engine = engine
         self.exceptions = exceptions
         self.bases = load_bases() if bases is None else bases
-        # The mode that judges a regular ending, as in eiyomi._derived: joint, or the mode
-        # eiyomi falls back to without it.
-        self.guard_mode = ("joint" if engine.joint is not None
-                           else "hybrid" if engine.table is not None else "hand")
 
-    def rules(self, lower: str, mode: str) -> str:
+    def rules(self, lower: str) -> str:
         # The same fallback as eiyomi.to_katakana.
-        return ph.compose(self.engine.phones(lower, mode)) or spell_letters(lower)
+        return ph.compose(self.engine.phones(lower)) or spell_letters(lower)
 
-    def convert(self, word: str, mode: str, use_exceptions: bool) -> str:
+    def convert(self, word: str, use_exceptions: bool) -> str:
         lower = word.lower()
         if use_exceptions:
             if lower in self.exceptions:
                 return self.exceptions[lower]
             # A dictionary word plus a regular ending, as in eiyomi.to_katakana.
-            derived = suffixes.derive(lower, self.exceptions, self.bases,
-                                      lambda w: self.rules(w, self.guard_mode))
+            derived = suffixes.derive(lower, self.exceptions, self.bases, self.rules)
             if derived is not None:
                 return derived[2]
-        return self.rules(lower, mode)
+        return self.rules(lower)
 
-    def score(self, rows, mode: str, use_exceptions: bool):
+    def score(self, rows, use_exceptions: bool):
         exact = norm = dist = moras = 0
         errors = []
         for word, refs in rows:
-            out = self.convert(word, mode, use_exceptions)
+            out = self.convert(word, use_exceptions)
             if out in refs:
                 exact += 1
             if normalize(out) in {normalize(r) for r in refs}:
@@ -156,55 +150,36 @@ def main() -> None:
     parser.add_argument("--jsonl", type=Path, nargs="*", default=[])
     parser.add_argument("--loanwords", type=Path, default=ROOT / "tools" / "eiyomi" / "loanwords.tsv",
                         help='the loanword list, or "none"')
-    parser.add_argument("--table", type=Path, default=default_table_path())
     parser.add_argument("--joint", type=Path, default=default_joint_path())
-    parser.add_argument("--modes", default=" ".join(MODES))
     parser.add_argument("--errors", type=int, default=0)
-    parser.add_argument("--error-mode", default="joint")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
-    table = Table.load(args.table) if args.table.exists() else None
-    joint = JointModel.load(args.joint) if args.joint.exists() else None
-    scorer = Scorer(Engine(table=table, joint=joint), load_exceptions())
-    available = {"hand": True, "table": table is not None, "hybrid": table is not None,
-                 "joint": joint is not None}
-    modes = [m for m in args.modes.split() if available.get(m)]
+    scorer = Scorer(Engine(JointModel.load(args.joint)), load_exceptions())
     inputs = [(p.name, read_jsonl(p), p) for p in args.jsonl]
     if str(args.loanwords).lower() != "none":
         inputs.append(("loanwords", read_loanwords(args.loanwords), args.loanwords))
 
-    # The loanword list is also scored with the dictionary, whose regular endings are
-    # judged with the guard mode's model whatever the modes shown (see Scorer).
-    with_dict = any(name == "loanwords" for name, _, _ in inputs)
-    guard = scorer.guard_mode if with_dict else None
-    used = [(name, path) for name, path, needed in (
-                ("joint model", args.joint, "joint" in modes or guard == "joint"),
-                ("table", args.table, {"table", "hybrid"} & set(modes) or guard == "hybrid"))
-            if needed]
-    whole = [name for name, path in used if trained_on_whole_dataset(path)]
-    if inputs and whole:
-        print(f"note: the {' and the '.join(whole)} used here {'were' if len(whole) > 1 else 'was'} built "
-              "from all the words of kanalizer-dataset, which has "
+    if inputs and trained_on_whole_dataset(args.joint):
+        print("note: the joint model used here was built from all the words of kanalizer-dataset, which has "
               "every word of the dev / held-out splits and of the loanword list: for those, these figures are "
-              "not those of unseen words (build them from the train.jsonl that split.py makes of the same "
+              "not those of unseen words (build a model from the train.jsonl that split.py makes of the same "
               "file, with --exclude "
               "tools/eiyomi/loanwords.tsv for the list)")
-    print(f"{'input':<14}{'mode':<8}{'dict':<6}{'n':>7}{'exact':>8}{'norm':>8}{'med':>7}{'mer':>7}")
+    print(f"{'input':<14}{'dict':<6}{'n':>7}{'exact':>8}{'norm':>8}{'med':>7}{'mer':>7}")
     for name, rows, path in inputs:
         dict_options = (False, True) if name == "loanwords" else (False,)
-        for mode in modes:
-            for use_exceptions in dict_options:
-                result, errors = scorer.score(rows, mode, use_exceptions)
-                print(f"{name:<14}{mode:<8}{'on' if use_exceptions else 'off':<6}{result['n']:>7}"
-                      f"{result['exact']:>8.1%}{result['norm']:>8.1%}{result['med']:>7.3f}"
-                      f"{result['mer']:>7.3f}")
-                if args.errors and mode == args.error_mode and not use_exceptions:
-                    shown = [e for e in errors if not is_heldout(e[0])]
-                    if len(shown) < len(errors):
-                        print(f"  ({len(errors) - len(shown)} errors of held-out words are not printed)")
-                    for word, out, refs in shown[:args.errors]:
-                        print(f"  {word}\t{out}\t{' / '.join(refs)}")
+        for use_exceptions in dict_options:
+            result, errors = scorer.score(rows, use_exceptions)
+            print(f"{name:<14}{'on' if use_exceptions else 'off':<6}{result['n']:>7}"
+                  f"{result['exact']:>8.1%}{result['norm']:>8.1%}{result['med']:>7.3f}"
+                  f"{result['mer']:>7.3f}")
+            if args.errors and not use_exceptions:
+                shown = [e for e in errors if not is_heldout(e[0])]
+                if len(shown) < len(errors):
+                    print(f"  ({len(errors) - len(shown)} errors of held-out words are not printed)")
+                for word, out, refs in shown[:args.errors]:
+                    print(f"  {word}\t{out}\t{' / '.join(refs)}")
 
 
 if __name__ == "__main__":
