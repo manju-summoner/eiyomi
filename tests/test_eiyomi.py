@@ -408,18 +408,36 @@ class UiTest(unittest.TestCase):
         self.assertEqual(ui.explain("the")["default"], "ザ")
         # Where the text is cut at MAX_TEXT, the next word is looked up only before the cut:
         # a next word that goes on past the cut is not one (not the o of one), nor is a
-        # word after the cut.
+        # word after the cut. A word followed by apostrophes up to the cut goes on past it
+        # where a letter or a digit follows (not the L of L'Oreal); after a closing quote
+        # mark and a space it does not (the 'L'), nor after a word with a period (Mr.).
         cases = [(" " * (ui.MAX_TEXT - 5) + "the one", None, "ザ", "ザ one"),
                  (" " * (ui.MAX_TEXT - 4) + "the apple", None, "ザ", "ザ apple"),
-                 (" " * (ui.MAX_TEXT - 4) + "the's apple", None, "ザ", "ザ's apple"),
                  (" " * (ui.MAX_TEXT - 3) + "theory one", None, "ザ", "theory one"),
                  (" " * (ui.MAX_TEXT - 9) + "the apple pie", "apple", "ジ", "ジ アップル pie"),
-                 (" " * (ui.MAX_TEXT - 10) + "the apple.com", "apple", "ジ", "ジ アップル.com")]
-        for text, next_word, kana, end in cases:
+                 (" " * (ui.MAX_TEXT - 10) + "the apple.com", "apple", "ジ", "ジ アップル.com"),
+                 (" " * (ui.MAX_TEXT - 7) + "the Mr.Jones", "Mr.", "ザ", "ザ ミスターJones")]
+        # The cut is right after an apostrophe in these.
+        apostrophes = [(" " * (ui.MAX_TEXT - 4) + "the's apple", None, "ザ", "the's apple"),
+                       (" " * (ui.MAX_TEXT - 6) + "the L'Oreal is", None, "ザ", "ザ L'Oreal is"),
+                       (" " * (ui.MAX_TEXT - 6) + "the L’Oreal is", None, "ザ", "ザ L’Oreal is"),
+                       (" " * (ui.MAX_TEXT - 7) + "the L''Oreal is", None, "ザ", "ザ L''Oreal is"),
+                       (" " * (ui.MAX_TEXT - 6) + "the L'3 is", None, "ザ", "ザ L'3 is"),
+                       (" " * (ui.MAX_TEXT - 7) + "the 'L' is", "L", "ジ", "ジ 'エル' is"),
+                       (" " * (ui.MAX_TEXT - 8) + "the Mr.'Jones", "Mr.", "ザ", "ザ ミスター'Jones"),
+                       (" " * (ui.MAX_TEXT - 9) + "the etc.'s", "etc.", "ジ", "ジ エトセトラ's")]
+        for text, _, _, _ in apostrophes:
+            self.assertIn(text[ui.MAX_TEXT - 1], "'’", text[-12:])
+        for text, next_word, kana, end in cases + apostrophes:
             data = ui.convert(text)
             row = data["rows"][0]
             self.assertEqual((row["word"], row["next"], row["default"]), ("the", next_word, kana), end)
             self.assertTrue(data["text"].endswith(" " + end), end)
+        # So is a word that is not the article, which the converted text keeps as it is.
+        self.assertTrue(ui.convert(" " * (ui.MAX_TEXT - 4) + "pen's pen")["text"].endswith(" pen's pen"))
+        # Without a cut, apostrophes at the end of the text are not part of a word.
+        row = ui.convert("the L'")["rows"][0]
+        self.assertEqual((row["next"], row["default"]), ("L", "ジ"))
         # The converted text reads the by the next word too.
         self.assertEqual(ui.convert("the apple, the one")["text"],
                          "ジ " + eiyomi.read_word("apple") + ", ザ " + eiyomi.read_word("one"))

@@ -122,20 +122,29 @@ def _next_word(token: str) -> str:
     return token.removesuffix(".")[:MAX_WORD].rstrip("'’")
 
 
-def _cut_short(text: str, whole: str, end: int) -> bool:
-    """Whether a token that ends at end of the text goes on past where the text was cut at
-    MAX_TEXT (whole is the text before the cut), as _replace tells it."""
-    return end == len(text) and re.match(r"[0-9A-Za-z'’]", whole[end:end + 1]) is not None
+def _cut_short(whole: str, end: int, cut: int | None) -> bool:
+    """Whether a word that ends at end goes on past cut, where the text was cut at MAX_TEXT
+    (whole is the text before the cut; cut is None, or the end of whole, where it was not
+    cut): it ends at the cut and the text goes on with a letter, a digit or an
+    apostrophe, or it is followed by apostrophes up to the cut and the text goes on with a
+    letter or a digit (L'|Oreal). A word with a period is whole (the apple.|com, Mr.'|s)."""
+    if cut is None or whole[end - 1:end] == ".":
+        return False
+    after = end
+    while after < cut and whole[after] in "'’":
+        after += 1
+    if after != cut:
+        return False
+    return re.match(r"[0-9A-Za-z'’]" if after == end else r"[0-9A-Za-z]", whole[cut:cut + 1]) is not None
 
 
 def _following(text: str, whole: str, end: int) -> str | None:
     """The next word of read_word after a token that ends at end (see _NEXT_GAP), or None.
     It is looked up only in the text that is converted (up to MAX_TEXT): where the next
-    token ends at the cut and the text goes on with a letter, a digit or an apostrophe
-    (see _cut_short), there is none (not the o of one). A word with a period is whole
-    (the apple.|com)."""
+    token goes on past the cut (see _cut_short), there is none (not the o of one, nor the
+    L of L'Oreal)."""
     m = _TOKEN.match(text, _NEXT_GAP.match(text, end).end())
-    if m is None or (not m.group().endswith(".") and _cut_short(text, whole, m.end())):
+    if m is None or _cut_short(whole, m.end(), len(text)):
         return None
     return _next_word(m.group())
 
@@ -242,11 +251,11 @@ def _replace(text: str, spans: list[tuple[int, int, str, str | None]], rows: lis
     pen" -> "ディス イズ ア ペン"); the rest of the text, the words after the rows and the
     text past MAX_TEXT are kept as they are, as are the letters past MAX_WORD of a word,
     which are not read (the row's word is the part that is read). cut is where the text
-    was cut at MAX_TEXT: a word that goes on past it is kept as it is too."""
+    was cut at MAX_TEXT: a word that goes on past it (see _cut_short) is kept as it is too."""
     pieces = []
     last = 0
     for (start, end, _, _), row in zip(spans, rows):
-        if end == cut and re.match(r"[0-9A-Za-z'’]", text[end:end + 1]):
+        if _cut_short(text, end, cut):
             break
         pieces += [text[last:start], row["default"]]
         last = start + len(row["word"])

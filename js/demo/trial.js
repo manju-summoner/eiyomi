@@ -59,10 +59,19 @@ function cut(text, max) {
 const stripApostrophes = (s) => s.replace(/['’]+$/, "");
 
 /**
- * Whether a token that ends at end of the text goes on past where the text was cut at
- * MAX_TEXT (whole is the text before the cut), as replace tells it.
+ * Whether a word that ends at end goes on past cut, where the text was cut at MAX_TEXT
+ * (whole is the text before the cut; cut is null, or the end of whole, where it was not
+ * cut): it ends at the cut and the text goes on with a letter, a digit or an apostrophe,
+ * or it is followed by apostrophes up to the cut and the text goes on with a letter or a
+ * digit (L'|Oreal). A word with a period is whole (the apple.|com, Mr.'|s).
  */
-const cutShort = (text, whole, end) => end === text.length && /^[0-9A-Za-z'’]/.test(whole.slice(end, end + 1));
+function cutShort(whole, end, cut) {
+  if (cut === null || whole.slice(end - 1, end) === ".") return false;
+  let after = end;
+  while (after < cut && "'’".includes(whole[after])) after++;
+  if (after !== cut) return false;
+  return (after === end ? /^[0-9A-Za-z'’]/ : /^[0-9A-Za-z]/).test(whole.slice(cut, cut + 1));
+}
 
 /** The demo's readings of texts and words with an Eiyomi (see eiyomi.js). */
 export class Trial {
@@ -171,16 +180,15 @@ export class Trial {
   /**
    * The next word of readWord after a token that ends at end (see NEXT_GAP), or null. It
    * is looked up only in the text that is converted (up to MAX_TEXT): where the next token
-   * ends at the cut and the text goes on with a letter, a digit or an apostrophe (see
-   * cutShort), there is none (not the o of one). A word with a period is whole (the
-   * apple.|com).
+   * goes on past the cut (see cutShort), there is none (not the o of one, nor the L of
+   * L'Oreal).
    */
   following(text, whole, end) {
     NEXT_GAP.lastIndex = end;
     NEXT_GAP.exec(text);
     TOKEN_AT.lastIndex = NEXT_GAP.lastIndex;
     const m = TOKEN_AT.exec(text);
-    if (m === null || (!m[0].endsWith(".") && cutShort(text, whole, TOKEN_AT.lastIndex))) return null;
+    if (m === null || cutShort(whole, TOKEN_AT.lastIndex, text.length)) return null;
     return this.nextWord(m[0]);
   }
 
@@ -395,14 +403,14 @@ function ruleInfo(rule) {
  * "ディス イズ ア ペン"); the rest of the text, the words after the rows and the text past
  * MAX_TEXT are kept as they are, as are the letters past MAX_WORD of a word, which are not
  * read (the row's word is the part that is read). cut is where the text was cut at
- * MAX_TEXT: a word that goes on past it is kept as it is too.
+ * MAX_TEXT: a word that goes on past it (see cutShort) is kept as it is too.
  */
 function replace(text, spans, rows, cut = null) {
   let out = "";
   let last = 0;
   for (let k = 0; k < rows.length; k++) {
     const [start, end] = spans[k];
-    if (end === cut && /^[0-9A-Za-z'’]/.test(text.slice(end, end + 1))) break;
+    if (cutShort(text, end, cut)) break;
     out += text.slice(last, start) + rows[k].default;
     last = start + rows[k].word.length;
   }
