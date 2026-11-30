@@ -51,6 +51,17 @@ RULES: list[Rule] = [
     T("ie", "a i", left="#[bcdfghjklmnpqrstvwxz]", right="#", override=True,
       note="die, lie, tie (one consonant only: brie is ブリー)"),
     T("y", "a i", left=ONE_SYLLABLE, right="#", override=True, note="try, why, sky, dry"),
+    # white + a consonant or o is a compound (whitefield, whitestone, whiteout) or white + ness
+    # / n (whiten ホワイトン): the whole of white is ホワイト. Before d, r, y, final s and
+    # final st, the e is read with the ending (whited, whiter, whitey, whites, whitest), so
+    # only whi is.
+    T("white", "h o w a i t o", left="#", right="([bcfghjklmnopqtvwxz]|s([^t#]|t[a-z]))", override=True,
+      note="whitefield, whiteboard, whitespace, whiteness (the model reads some ホワイテ or ワイト)"),
+    T("whitew", "h o w a i t o w", left="#", override=True,
+      note="ew is one unit, so white alone never matches in whitewater (ホワイトウォーター)"),
+    T("whi", "h o w a i", left="#", right="t(e|ish)", override=True,
+      note="white and its compounds are ホワイト in the dataset (whitening, whitelist, Whitehouse); "
+           "the model reads some of them ワイト or ウィット"),
     L("ssion", "Q sh o N"),
     L("ution", "y u : sh o N"),
     L("otion", "o : sh o N"),

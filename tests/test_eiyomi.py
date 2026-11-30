@@ -172,6 +172,20 @@ class JointTest(unittest.TestCase):
             "rewrite": "リライト",
             "rewrap": "リラップ",
             "reward": "リワード",
+            # white and its compounds are ホワイ (the model reads some of them ワイ or ウィ);
+            # whit- before other letters keeps the model's ウィ.
+            "white": "ホワイト",
+            "whiteboard": "ホワイトボード",
+            "whitelist": "ホワイトリスト",
+            "whitefield": "ホワイトフィールド",
+            "whitespace": "ホワイトスペース",
+            "whitewater": "ホワイトウォーター",
+            "whiteout": "ホワイトアウト",
+            "whiteness": "ホワイトネス",
+            "whiter": "ホワイター",
+            "whitey": "ホワイティー",
+            "whitish": "ホワイティッシュ",
+            "whitney": "ウィットニー",
         }
         for word, kana in cases.items():
             self.assertEqual(eiyomi.to_katakana(word, exceptions=False), kana, word)
@@ -622,8 +636,8 @@ class SuffixTest(unittest.TestCase):
 
     # Forms whose rows were dropped from exceptions.tsv because the endings give the same
     # reading: the endings must keep giving it. (whites, absolutes, wants, debugging,
-    # debugged and booleans are rows again: the model retrained on readings based on the
-    # English pronunciation does not read them as the word plus the ending.)
+    # debugged, booleans and whiting are rows again: the model retrained on readings based
+    # on the English pronunciation does not read them as the word plus the ending.)
     DROPPED_ROWS = {
         "existing": "イグジスティング", "existed": "イグジステッド", "exists": "イグジスツ",
         "developer": "デベロッパー", "developers": "デベロッパーズ", "developed": "デベロップト",
@@ -633,7 +647,7 @@ class SuffixTest(unittest.TestCase):
         "purchased": "パーチェスト", "purchaser": "パーチェサー", "purchasers": "パーチェサーズ",
         "appreciated": "アプリシエイテッド", "appreciates": "アプリシエイツ", "appreciating": "アプリシエイティング",
         "frequencies": "フリークエンシーズ", "contains": "コンテインズ", "persuaded": "パースエーデッド",
-        "persuading": "パースエーディング", "formations": "フォーメーションズ", "whiting": "ホワイティング",
+        "persuading": "パースエーディング", "formations": "フォーメーションズ",
         "directives": "ディレクティブズ", "directions": "ディレクションズ",
         "responses": "レスポンシズ", "variously": "バリアスリー", "directed": "ダイレクテッド",
         "directing": "ダイレクティング", "directs": "ダイレクツ", "indicates": "インディケーツ",
@@ -674,6 +688,7 @@ class SuffixTest(unittest.TestCase):
     RESTORED_ROWS = {
         "whites": "ホワイツ", "absolutes": "アブソリューツ", "wants": "ウォンツ",
         "debugging": "デバッギング", "debugged": "デバッグド", "booleans": "ブーリアンズ",
+        "whiting": "ホワイティング",
     }
 
     def test_restored_rows(self):

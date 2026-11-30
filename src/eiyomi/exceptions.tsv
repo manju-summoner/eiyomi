@@ -13,9 +13,11 @@
 # endings" where an ending would not follow the spelling (brush ブラシ: brushing is not
 # ブラシイング; app アプリ), where a form of another word would be read from the row
 # (attached is attach + ed, not attache + d; Oliver is not olive + r) and for homographs
-# (pound, organ, curry). Rows that are not flagged take the regular endings below only
-# where the model reads the form as the word plus the ending (as for every row), so some
-# forms of them are read by the model.
+# (pound; cairn: Cairns is a place; boy: Boyer is a name). Words whose other meanings or
+# names are about as common as the loanword (curry: Stephen Curry; puma: PUMA; organ:
+# the body organ) have no row, so the model reads them. Rows that are not flagged take
+# the regular endings below only where the model reads the form as the word plus the
+# ending (as for every row), so some forms of them are read by the model.
 # The "technical term", "common word", "common word form" and "software name" rows just
 # before them (cache, number, listener, whites, apache, greater, changing ...) are words
 # of the lists named below, and forms of words of this dictionary, that eiyomi read right
@@ -76,7 +78,7 @@ digital	デジタル	established loanword
 button	ボタン	established loanword
 channel	チャンネル	established loanword
 tunnel	トンネル	established loanword
-boy	ボーイ	established loanword
+boy	ボーイ	established loanword	no endings
 wheel	ホイール	established loanword
 pizza	ピザ	established loanword
 text	テキスト	established loanword
@@ -724,6 +726,7 @@ proxy	プロキシ	technical term
 reference	リファレンス	technical term
 resize	リサイズ	technical term
 variable	バリアブル	technical term
+ascii	アスキー	technical term	capitals
 number	ナンバー	common word
 equally	イコーリー	common word
 which	ウィッチ	common word
@@ -782,6 +785,9 @@ rails	レイルズ	software name
 ollama	オラマ	software name
 xiaomi	シャオミ	software name
 selenium	セレニウム	software name
+linux	リナックス	software name
+gemini	ジェミニ	software name
+ryzen	ライゼン	software name
 acknowledged	アクノレッジド	common word form
 acknowledgement	アクノレッジメント	common word form
 acknowledgements	アクノレッジメンツ	common word form
@@ -904,6 +910,7 @@ warner	ワーナー	common word form
 weighting	ウェイティング	common word form
 wheeler	ウィーラー	common word form
 wheelers	ウィーラーズ	common word form
+whiting	ホワイティング	common word form
 zeroed	ゼロード	common word form
 zeroes	ゼロズ	common word form
 zeroing	ゼロイング	common word form
@@ -973,6 +980,7 @@ aperitif	アペリティフ	established loanword
 aphorism	アフォリズム	established loanword
 app	アプリ	established loanword	no endings
 apricot	アプリコット	established loanword	no endings
+apriori	アプリオリ	established loanword
 apron	エプロン	established loanword
 aqualung	アクアラング	established loanword
 aquamarine	アクアマリン	established loanword
@@ -981,7 +989,6 @@ argon	アルゴン	established loanword
 armadillo	アルマジロ	established loanword
 aroma	アロマ	established loanword
 arrange	アレンジ	established loanword
-artisan	アルチザン	established loanword
 asbestos	アスベスト	established loanword	no endings
 asparagus	アスパラガス	established loanword
 aspartame	アスパルテーム	established loanword
@@ -1070,7 +1077,8 @@ cacao	カカオ	established loanword	no endings
 cadmium	カドミウム	established loanword
 cafe	カフェ	established loanword	no endings
 caffeine	カフェイン	established loanword	no endings
-cairn	ケルン	established loanword
+cairn	ケルン	established loanword	no endings
+calamari	カラマリ	established loanword
 calcium	カルシウム	established loanword
 calender	カレンダー	established loanword
 caliph	カリフ	established loanword
@@ -1127,6 +1135,7 @@ chardonnay	シャルドネ	established loanword	no endings
 charisma	カリスマ	established loanword
 chassis	シャーシ	established loanword	no endings
 chic	シック	established loanword
+chili	チリ	established loanword
 chimera	キメラ	established loanword
 chlamydia	クラミジア	established loanword
 chlorofluorocarbon	クロロフルオロカーボン	established loanword
@@ -1169,6 +1178,7 @@ concerto	コンチェルト	established loanword	no endings
 concierge	コンシェルジュ	established loanword	no endings
 condom	コンドーム	established loanword
 condor	コンドル	established loanword	no endings
+confetti	コンフェッティ	established loanword
 consumerism	コンシューマリズム	established loanword
 continental	コンチネンタル	established loanword	no endings
 conveyor	コンベヤー	established loanword
@@ -1206,7 +1216,6 @@ cuisine	キュイジーヌ	established loanword	no endings
 cumin	クミン	established loanword
 cupola	キューポラ	established loanword
 curacao	キュラソー	established loanword	no endings
-curry	カレー	established loanword	no endings
 cutlet	カツレツ	established loanword	no endings
 cyan	シアン	established loanword
 cyclamen	シクラメン	established loanword
@@ -1226,6 +1235,7 @@ decode	デコード	established loanword
 decoupling	デカップリング	established loanword
 default	デフォルト	established loanword
 deflation	デフレーション	established loanword
+deli	デリ	established loanword
 delicate	デリケート	established loanword
 demagogy	デマゴギー	established loanword
 demon	デーモン	established loanword
@@ -1315,7 +1325,6 @@ flywheel	フライホイール	established loanword
 focaccia	フォカッチャ	established loanword
 fondue	フォンデュ	established loanword	no endings
 formaldehyde	ホルムアルデヒド	established loanword
-forte	フォルテ	established loanword	no endings
 fragrance	フレグランス	established loanword
 franc	フラン	established loanword	no endings
 freon	フレオン	established loanword
@@ -1447,12 +1456,15 @@ kilo	キロ	established loanword	no endings
 kilometer	キロメートル	established loanword	no endings
 kilometre	キロメートル	established loanword	no endings
 kilometres	キロメートル	established loanword
+kimchee	キムチ	established loanword
+kimchi	キムチ	established loanword
 kinase	キナーゼ	established loanword	no endings
 kiosk	キオスク	established loanword
 kirsch	キルシュ	established loanword
 kitsch	キッチュ	established loanword	no endings
 kiwi	キウイ	established loanword	no endings
 koala	コアラ	established loanword
+kohlrabi	コールラビ	established loanword
 krone	クローネ	established loanword	no endings
 lab	ラボ	established loanword	no endings
 label	ラベル	established loanword
@@ -1475,6 +1487,7 @@ libido	リビドー	established loanword	no endings
 limousine	リムジン	established loanword
 linear	リニア	established loanword
 lingerie	ランジェリー	established loanword
+linguine	リングイネ	established loanword
 linkage	リンケージ	established loanword
 linoleum	リノリウム	established loanword
 liqueur	リキュール	established loanword	no endings
@@ -1520,6 +1533,7 @@ mariachi	マリアッチ	established loanword
 marijuana	マリファナ	established loanword
 marriage	マリッジ	established loanword
 marshmallow	マシュマロ	established loanword	no endings
+martini	マティーニ	established loanword
 marxism	マルキシズム	established loanword
 marxist	マルキスト	established loanword
 mascara	マスカラ	established loanword
@@ -1562,7 +1576,6 @@ metre	メートル	established loanword	no endings
 microfiche	マイクロフィッシュ	established loanword	no endings
 microliter	マイクロリットル	established loanword	no endings
 micrometer	マイクロメーター	established loanword
-micron	ミクロン	established loanword
 midi	ミディ	established loanword	capitals
 mililiter	ミリリットル	established loanword	no endings
 milli	ミリ	established loanword	no endings
@@ -1588,7 +1601,7 @@ monetarist	マネタリスト	established loanword
 money	マネー	established loanword
 monkey	モンキー	established loanword
 monsieur	ムッシュー	established loanword
-morale	モラール	established loanword
+morale	モラール	established loanword	no endings
 moralist	モラリスト	established loanword
 moratorium	モラトリアム	established loanword
 morgue	モルグ	established loanword
@@ -1602,7 +1615,6 @@ multi	マルチ	established loanword
 multimedia	マルチメディア	established loanword
 multiplex	マルチプレックス	established loanword
 multivitamin	マルチビタミン	established loanword
-musk	ムスク	established loanword
 muslim	ムスリム	established loanword
 muslin	モスリン	established loanword
 nanometer	ナノメートル	established loanword	no endings
@@ -1612,9 +1624,11 @@ narcissism	ナルシシズム	established loanword
 narcissist	ナルシシスト	established loanword
 narrator	ナレーター	established loanword
 nazi	ナチ	established loanword
+nazis	ナチス	established loanword
 neanderthal	ネアンデルタール	established loanword
 nebulizer	ネブライザー	established loanword
 negro	ニグロ	established loanword
+negroni	ネグローニ	established loanword
 neo	ネオ	established loanword
 neoliberal	ネオリベラル	established loanword
 neon	ネオン	established loanword
@@ -1659,7 +1673,6 @@ opportunist	オポチュニスト	established loanword
 orangutan	オランウータン	established loanword
 oratorio	オラトリオ	established loanword
 oregano	オレガノ	established loanword
-organ	オルガン	established loanword	no endings
 organist	オルガニスト	established loanword
 osmium	オスミウム	established loanword
 ottoman	オットマン	established loanword
@@ -1687,8 +1700,8 @@ parisienne	パリジェンヌ	established loanword	no endings
 parmesan	パルメザン	established loanword
 parsec	パーセク	established loanword
 parsley	パセリ	established loanword	no endings
-partisan	パルチザン	established loanword
 pasta	パスタ	established loanword
+pastrami	パストラミ	established loanword
 pastry	ペストリー	established loanword
 pate	パテ	established loanword	no endings
 pathos	パトス	established loanword
@@ -1718,7 +1731,6 @@ philanthropy	フィランソロピー	established loanword	no endings
 phoenix	フェニックス	established loanword
 photon	フォトン	established loanword
 piccolo	ピッコロ	established loanword
-pickle	ピクルス	established loanword	no endings
 pilaf	ピラフ	established loanword
 pilates	ピラティス	established loanword	no endings
 pilsner	ピルスナー	established loanword
@@ -1774,10 +1786,8 @@ protease	プロテアーゼ	established loanword	no endings
 protocol	プロトコル	established loanword
 proton	プロトン	established loanword
 pulley	プーリー	established loanword
-puma	ピューマ	established loanword
 pump	ポンプ	established loanword	no endings
 puree	ピューレ	established loanword	no endings
-putty	パテ	established loanword	no endings
 pylori	ピロリ	established loanword
 quartet	カルテット	established loanword
 quasar	クエーサー	established loanword
@@ -1791,7 +1801,6 @@ radial	ラジアル	established loanword	no endings
 radiator	ラジエーター	established loanword
 radium	ラジウム	established loanword
 radon	ラドン	established loanword
-rake	レーキ	established loanword	no endings
 range	レンジ	established loanword
 ranger	レンジャー	established loanword
 rape	レイプ	established loanword
@@ -1818,6 +1827,7 @@ retinol	レチノール	established loanword
 retrovirus	レトロウイルス	established loanword
 rhodium	ロジウム	established loanword
 rhubarb	ルバーブ	established loanword
+rigatoni	リガトーニ	established loanword
 robot	ロボット	established loanword
 rococo	ロココ	established loanword
 rodeo	ロデオ	established loanword	no endings
@@ -1876,6 +1886,7 @@ sorghum	ソルガム	established loanword
 souffle	スフレ	established loanword	no endings
 spa	スパ	established loanword
 spacesuit	スペーススーツ	established loanword	no endings
+spaghetti	スパゲッティ	established loanword
 sponge	スポンジ	established loanword
 sport	スポーツ	established loanword	no endings
 sportswear	スポーツウエア	established loanword
@@ -1979,7 +1990,6 @@ tundra	ツンドラ	established loanword
 tunic	チュニック	established loanword
 turbine	タービン	established loanword
 tutor	チューター	established loanword
-tutu	チュチュ	established loanword
 tuxedo	タキシード	established loanword
 tweed	ツイード	established loanword
 tweet	ツイート	established loanword
@@ -2029,12 +2039,10 @@ waist	ウエスト	established loanword
 waistline	ウエストライン	established loanword
 waltz	ワルツ	established loanword
 warp	ワープ	established loanword
-washer	ワッシャー	established loanword
 weight	ウェイト	established loanword
 wetsuit	ウェットスーツ	established loanword	no endings
 wheelbase	ホイールベース	established loanword
 whey	ホエイ	established loanword	no endings
-whip	ホイップ	established loanword
 whiskey	ウイスキー	established loanword
 whisky	ウイスキー	established loanword
 whistle	ホイッスル	established loanword	no endings

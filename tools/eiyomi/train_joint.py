@@ -10,7 +10,7 @@ Usage: python tools/eiyomi/train_joint.py DATASET.jsonl [--out src/eiyomi/joint.
        [--readings TEXT]  (where the readings come from, for the file header)
 The bundled model is trained on all the words of kanalizer-dataset with readings
 rewritten by Claude (data/dataset_relabeled.jsonl; see data/README.md; SHA-256
-a9356de47f6bce3aa959e8c680310601101f1e8213f458e0f7c51ab25ca89a2b):
+5d2b5bc0445ce7f31104299bcd33b79cdd361848a87b6386aeb8b12e9670a149):
     python tools/eiyomi/train_joint.py data/dataset_relabeled.jsonl --readings "readings rewritten by Claude"
 To measure on the dev / held-out splits, train a model on SPLIT_DIR/train.jsonl instead.
 """
