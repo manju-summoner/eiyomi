@@ -13,8 +13,9 @@ namespace Eiyomi;
 /// <remarks>
 /// The spelling is mapped directly to Japanese sound units with a graphone n-gram model,
 /// hand-written rules that override it where a loanword spelling is established, and a
-/// dictionary of exceptions. The model and the dictionary are embedded in the assembly
-/// and loaded at the first reading that needs them. All members are thread-safe.
+/// dictionary of exceptions. The model, the dictionary, the rules and the word tables
+/// (src/eiyomi/*.tsv, shared with the Python version) are embedded in the assembly and
+/// loaded at the first reading that needs them. All members are thread-safe.
 /// <code>
 /// EiyomiReader.ToKatakana("station");   // "ステーション"
 /// EiyomiReader.ReadWord("OpenAI's");    // "オープンエーアイズ"
@@ -24,64 +25,48 @@ public static class EiyomiReader
 {
     // A word: letters, with apostrophes inside (it's, don't, Anthropic's). ’ is read as '.
     private static readonly Regex WordPattern = new(@"\A[A-Za-z]+(?:'[A-Za-z]+)*\z", RegexOptions.CultureInvariant);
-    // Endings after an apostrophe that are read on their own (see Attach).
-    private static readonly string[] ApostropheEndings = ["s", "ll", "re", "ve", "d", "m", "t"];
-    // Words that take 's as a contraction of is or has (it's), for words in capitals (IT'S).
-    private static readonly HashSet<string> SWords =
-    [
-        .. ("it what that let there here where how when why who he she one this everyone everybody " +
-            "everything someone somebody something nobody nothing anyone anybody anything").Split(' '),
-    ];
-
-    private static readonly Dictionary<char, string> LetterNames = new()
+    // The tables of words.tsv (letter names, titles, number words...), shared with the
+    // Python version; loaded at the first use.
+    private static readonly Lazy<WordTables> WordsInstance = new(() =>
     {
-        ['a'] = "エー", ['b'] = "ビー", ['c'] = "シー", ['d'] = "ディー", ['e'] = "イー", ['f'] = "エフ",
-        ['g'] = "ジー", ['h'] = "エイチ", ['i'] = "アイ", ['j'] = "ジェー", ['k'] = "ケー", ['l'] = "エル",
-        ['m'] = "エム", ['n'] = "エヌ", ['o'] = "オー", ['p'] = "ピー", ['q'] = "キュー", ['r'] = "アール",
-        ['s'] = "エス", ['t'] = "ティー", ['u'] = "ユー", ['v'] = "ブイ", ['w'] = "ダブリュー", ['x'] = "エックス",
-        ['y'] = "ワイ", ['z'] = "ゼット",
-    };
+        using var reader = OpenResource("Eiyomi.words.tsv");
+        return WordTables.Load(reader);
+    });
+
+    private static WordTables Words => WordsInstance.Value;
+
+    // Endings after an apostrophe that are read on their own (see Attach), with their kana.
+    private static Dictionary<string, string> ApostropheEndings => Words.ApostropheEndings;
+    // Words that take 's as a contraction of is or has (it's), for words in capitals (IT'S).
+    private static HashSet<string> SWords => Words.SWords;
+
+    private static Dictionary<char, string> LetterNames => Words.LetterNames;
 
     /// <summary>
     /// Titles and common abbreviations that <see cref="ReadWord"/> reads as words, with or
     /// without a period (Mr., Dr), only as a whole word (not in MsBuild or timeoutMs). Titles
-    /// are read only with a capital and the rest in lowercase; vs, etc and ver also in
-    /// lowercase. In capitals throughout, they are acronyms (MS, DR, VS, ETC, VER).
+    /// are read only with a capital and the rest in lowercase; those flagged "any case" in
+    /// src/eiyomi/words.tsv (vs, etc and ver) also in lowercase. In capitals throughout, they
+    /// are acronyms (MS, DR, VS, ETC, VER). The table is that of words.tsv.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> Titles { get; } = new ReadOnlyDictionary<string, string>(
-        new Dictionary<string, string>
-        {
-            ["mr"] = "ミスター", ["mrs"] = "ミセス", ["ms"] = "ミズ", ["dr"] = "ドクター", ["prof"] = "プロフェッサー",
-            ["jr"] = "ジュニア", ["sr"] = "シニア", ["st"] = "セント", ["vs"] = "バーサス", ["etc"] = "エトセトラ",
-            ["ver"] = "バージョン",
-        });
+    public static IReadOnlyDictionary<string, string> Titles => TitlesInstance.Value;
 
-    private static readonly HashSet<string> AnyCase = ["vs", "etc", "ver"];
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> TitlesInstance =
+        new(() => new ReadOnlyDictionary<string, string>(Words.Titles));
+
+    // Titles also read in lowercase (vs, etc, ver).
+    private static HashSet<string> AnyCase => Words.AnyCase;
 
     // An ordinal in ASCII digits (1st, 22nd, 103rd, 1,000th); the suffix need not agree with
     // the number. The suffix is matched in any case of ASCII letters only.
     private static readonly Regex OrdinalPattern = new(
         @"\A([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)([sS][tT]|[nN][dD]|[rR][dD]|[tT][hH])\z", RegexOptions.CultureInvariant);
-    private static readonly string[] Ones = ["", "ワン", "ツー", "スリー", "フォー", "ファイブ", "シックス", "セブン", "エイト", "ナイン"];
-    private static readonly string[] Teens =
-    [
-        "テン", "イレブン", "トゥエルブ", "サーティーン", "フォーティーン", "フィフティーン",
-        "シックスティーン", "セブンティーン", "エイティーン", "ナインティーン",
-    ];
-    private static readonly string[] Tens =
-    [
-        "", "", "トゥエンティー", "サーティー", "フォーティー", "フィフティー", "シックスティー",
-        "セブンティー", "エイティー", "ナインティー",
-    ];
-    private static readonly (long Scale, string Name)[] Scales = [(1_000_000_000, "ビリオン"), (1_000_000, "ミリオン"), (1000, "サウザンド")];
+    // The scales of the number words, largest first.
+    private static readonly long[] Scales = [1_000_000_000, 1_000_000, 1000];
     // The ordinal of the last number word; teens and tens add ス (サーティーンス, トゥエンティース).
-    private static readonly Dictionary<string, string> OrdinalOf = new()
-    {
-        ["ゼロ"] = "ゼロス", ["ワン"] = "ファースト", ["ツー"] = "セカンド", ["スリー"] = "サード", ["フォー"] = "フォース",
-        ["ファイブ"] = "フィフス", ["シックス"] = "シックスス", ["セブン"] = "セブンス", ["エイト"] = "エイス",
-        ["ナイン"] = "ナインス", ["テン"] = "テンス", ["イレブン"] = "イレブンス", ["トゥエルブ"] = "トゥエルフス",
-        ["ハンドレッド"] = "ハンドレッドス", ["サウザンド"] = "サウザンドス", ["ミリオン"] = "ミリオンス", ["ビリオン"] = "ビリオンス",
-    };
+    private static Dictionary<string, string> OrdinalOf => Words.OrdinalOf;
+
+    private static string Number(long n) => Words.Numbers[n];
 
     // Each part keeps the apostrophe endings that follow it (OpenAI's -> Open, AI's); the
     // plural of an acronym is one part (GPUs). See split_words in __init__.py.
@@ -116,7 +101,7 @@ public static class EiyomiReader
         Later,
     }
 
-    private static StreamReader OpenResource(string name)
+    internal static StreamReader OpenResource(string name)
     {
         var stream = typeof(EiyomiReader).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"the resource {name} is missing from the assembly");
@@ -128,12 +113,14 @@ public static class EiyomiReader
     internal static Engine Engine => EngineInstance.Value;
 
     /// <summary>
-    /// Load the model and the dictionary now, rather than at the first reading (about 0.3 s).
+    /// Load the model, the rules, the dictionary and the word tables now, rather than at the
+    /// first reading (about 0.3 s).
     /// </summary>
     public static void Preload()
     {
         _ = Engine;
         _ = Dict;
+        _ = Words;
     }
 
     private static List<string> BelowThousand(long n)
@@ -141,23 +128,23 @@ public static class EiyomiReader
         var words = new List<string>();
         if (n >= 100)
         {
-            words.Add(Ones[n / 100]);
-            words.Add("ハンドレッド");
+            words.Add(Number(n / 100));
+            words.Add(Number(100));
             n %= 100;
         }
         if (n is >= 10 and < 20)
         {
-            words.Add(Teens[n - 10]);
+            words.Add(Number(n));
         }
         else
         {
             if (n >= 20)
             {
-                words.Add(Tens[n / 10]);
+                words.Add(Number(n / 10 * 10));
             }
             if (n % 10 != 0)
             {
-                words.Add(Ones[n % 10]);
+                words.Add(Number(n % 10));
             }
         }
         return words;
@@ -168,15 +155,15 @@ public static class EiyomiReader
     {
         if (n == 0)
         {
-            return ["ゼロ"];
+            return [Number(0)];
         }
         var words = new List<string>();
-        foreach (var (scale, name) in Scales)
+        foreach (var scale in Scales)
         {
             if (n >= scale)
             {
                 words.AddRange(NumberWords(n / scale));
-                words.Add(name);
+                words.Add(Number(scale));
                 n %= scale;
             }
         }
@@ -207,7 +194,7 @@ public static class EiyomiReader
         }
         else
         {
-            words = [.. digits.Select(d => d == '0' ? "ゼロ" : Ones[d - '0'])];
+            words = [.. digits.Select(d => Number(d - '0'))];
         }
         var last = words[^1];
         var ordinal = OrdinalOf.TryGetValue(last, out var o) ? o : last + "ス";
@@ -321,7 +308,7 @@ public static class EiyomiReader
     private static string ToKatakanaLower(string lower, bool exceptions)
     {
         var nt = 0;
-        string Reading(string kana) => nt == 0 ? kana : kana + string.Concat(Enumerable.Repeat("ント", nt));
+        string Reading(string kana) => nt == 0 ? kana : kana + string.Concat(Enumerable.Repeat(ApostropheEndings["t"], nt));
 
         while (true)
         {
@@ -365,7 +352,7 @@ public static class EiyomiReader
         var at = word.LastIndexOf('\'');
         var b = at < 0 ? "" : word[..at];
         var ending = (at < 0 ? word : word[(at + 1)..]).ToLowerInvariant();
-        if (!ApostropheEndings.Contains(ending))
+        if (!ApostropheEndings.ContainsKey(ending))
         {
             return (b, null);
         }
@@ -374,7 +361,7 @@ public static class EiyomiReader
         if (rest.Contains('\''))
         {
             var after = rest[(rest.LastIndexOf('\'') + 1)..].ToLowerInvariant();
-            if (ApostropheEndings.Contains(after))
+            if (ApostropheEndings.ContainsKey(after))
             {
                 return (b, null);
             }
@@ -422,15 +409,11 @@ public static class EiyomiReader
             }
             return kana + "ズ";           // John's, he's, GE's
         }
-        return kana + ending switch
+        if (ending == "t" || !ApostropheEndings.TryGetValue(ending, out var tail))
         {
-            "ll" => "ル",
-            "re" => "ア",
-            "ve" => "ブ",
-            "d" => "ド",
-            "m" => "ム",
-            _ => throw new ArgumentException($"unknown ending '{ending}'"),
-        };
+            throw new ArgumentException($"unknown ending '{ending}'");
+        }
+        return kana + tail;
     }
 
     /// <summary>Read a word letter by letter (HTML → エイチティーエムエル); apostrophes are skipped.</summary>

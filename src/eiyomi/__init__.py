@@ -25,7 +25,8 @@ import re
 
 from . import phones as ph
 from . import suffixes
-from .engine import Engine, default_joint_path, load_bases, load_capitals, load_exceptions, load_whole
+from .engine import (ANY_CASE, Engine, default_joint_path, load_bases, load_capitals, load_exceptions,
+                     load_whole, load_words)
 from .joint import JointModel
 
 __all__ = ["to_katakana", "split_words", "is_acronym", "spell_letters", "read_word", "read_ordinal",
@@ -33,74 +34,59 @@ __all__ = ["to_katakana", "split_words", "is_acronym", "spell_letters", "read_wo
 
 # A word: letters, with apostrophes inside (it's, don't, Anthropic's). ’ is read as '.
 _WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
-# Endings after an apostrophe that are read on their own (see _attach).
-_ENDINGS = ("s", "ll", "re", "ve", "d", "m", "t")
-# Words that take 's as a contraction of is or has (it's), for words in capitals (IT'S).
-_S_WORDS = frozenset(
-    "it what that let there here where how when why who he she one this everyone everybody "
-    "everything someone somebody something nobody nothing anyone anybody anything".split())
+# The tables of words.tsv (letter names, titles, number words...), shared with the C# version.
+_WORDS = load_words()
 
-LETTER_NAMES = {
-    "a": "エー", "b": "ビー", "c": "シー", "d": "ディー", "e": "イー", "f": "エフ",
-    "g": "ジー", "h": "エイチ", "i": "アイ", "j": "ジェー", "k": "ケー", "l": "エル",
-    "m": "エム", "n": "エヌ", "o": "オー", "p": "ピー", "q": "キュー", "r": "アール",
-    "s": "エス", "t": "ティー", "u": "ユー", "v": "ブイ", "w": "ダブリュー", "x": "エックス",
-    "y": "ワイ", "z": "ゼット",
-}
+# Endings after an apostrophe that are read on their own (see _attach), with their kana
+# ("" for s, whose kana follows the last sound).
+_ENDING_KANA = {ending: kana for ending, (kana, _) in _WORDS["apostrophe"].items()}
+_ENDINGS = tuple(_ENDING_KANA)
+# Words that take 's as a contraction of is or has (it's), for words in capitals (IT'S).
+_S_WORDS = frozenset(_WORDS["s_contraction"])
+
+LETTER_NAMES = {letter: kana for letter, (kana, _) in _WORDS["letter"].items()}
 
 # Titles and common abbreviations that read_word reads as words, with or without a period
 # (Mr., Dr), only as a whole word (not in MsBuild or timeoutMs). Titles are read only with
 # a capital and the rest in lowercase (ms in "10 ms" is milliseconds, MRs merge requests);
-# vs, etc and ver (Ver.2.0, ver.1.2) also in lowercase. In capitals throughout, they are
-# acronyms (MS, DR, VS, ETC, VER).
-TITLES = {
-    "mr": "ミスター", "mrs": "ミセス", "ms": "ミズ", "dr": "ドクター", "prof": "プロフェッサー",
-    "jr": "ジュニア", "sr": "シニア", "st": "セント", "vs": "バーサス", "etc": "エトセトラ",
-    "ver": "バージョン",
-}
-_ANY_CASE = frozenset({"vs", "etc", "ver"})
+# those flagged "any case" in words.tsv (vs, etc and ver: Ver.2.0, ver.1.2) also in
+# lowercase. In capitals throughout, they are acronyms (MS, DR, VS, ETC, VER).
+TITLES = {key: kana for key, (kana, _) in _WORDS["title"].items()}
+_ANY_CASE = frozenset(key for key, (_, flags) in _WORDS["title"].items() if flags == ANY_CASE)
 
 # An ordinal in ASCII digits (1st, 22nd, 103rd, 1,000th); the suffix need not agree with
 # the number.
 _ORDINAL = re.compile(r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(st|nd|rd|th)", re.IGNORECASE | re.ASCII)
-_ONES = ["", "ワン", "ツー", "スリー", "フォー", "ファイブ", "シックス", "セブン", "エイト", "ナイン"]
-_TEENS = ["テン", "イレブン", "トゥエルブ", "サーティーン", "フォーティーン", "フィフティーン",
-          "シックスティーン", "セブンティーン", "エイティーン", "ナインティーン"]
-_TENS = ["", "", "トゥエンティー", "サーティー", "フォーティー", "フィフティー", "シックスティー",
-         "セブンティー", "エイティー", "ナインティー"]
-_SCALES = [(10 ** 9, "ビリオン"), (10 ** 6, "ミリオン"), (1000, "サウザンド")]
+# The English number words (0-19, the tens, 100 and the scales).
+_NUMBERS = {int(key): kana for key, (kana, _) in _WORDS["number"].items()}
+_SCALES = (10 ** 9, 10 ** 6, 1000)
 # The ordinal of the last number word; teens and tens add ス (サーティーンス, トゥエンティース).
-_ORDINAL_OF = {
-    "ゼロ": "ゼロス", "ワン": "ファースト", "ツー": "セカンド", "スリー": "サード", "フォー": "フォース",
-    "ファイブ": "フィフス", "シックス": "シックスス", "セブン": "セブンス", "エイト": "エイス",
-    "ナイン": "ナインス", "テン": "テンス", "イレブン": "イレブンス", "トゥエルブ": "トゥエルフス",
-    "ハンドレッド": "ハンドレッドス", "サウザンド": "サウザンドス", "ミリオン": "ミリオンス", "ビリオン": "ビリオンス",
-}
+_ORDINAL_OF = {_NUMBERS[int(key)]: kana for key, (kana, _) in _WORDS["ordinal"].items()}
 
 
 def _below_thousand(n: int) -> list[str]:
     words = []
     if n >= 100:
-        words += [_ONES[n // 100], "ハンドレッド"]
+        words += [_NUMBERS[n // 100], _NUMBERS[100]]
         n %= 100
     if 10 <= n < 20:
-        words.append(_TEENS[n - 10])
+        words.append(_NUMBERS[n])
     else:
         if n >= 20:
-            words.append(_TENS[n // 10])
+            words.append(_NUMBERS[n // 10 * 10])
         if n % 10:
-            words.append(_ONES[n % 10])
+            words.append(_NUMBERS[n % 10])
     return words
 
 
 def _number_words(n: int) -> list[str]:
     """The English number words of n in katakana, in the American way (101: one hundred one)."""
     if n == 0:
-        return ["ゼロ"]
+        return [_NUMBERS[0]]
     words = []
-    for scale, name in _SCALES:
+    for scale in _SCALES:
         if n >= scale:
-            words += _number_words(n // scale) + [name]
+            words += _number_words(n // scale) + [_NUMBERS[scale]]
             n %= scale
     return words + _below_thousand(n)
 
@@ -118,7 +104,7 @@ def read_ordinal(token: str) -> str | None:
     if len(digits.lstrip("0")) <= 12:
         words = _number_words(int(digits.lstrip("0") or "0"))
     else:
-        words = [_ONES[int(d)] or "ゼロ" for d in digits]
+        words = [_NUMBERS[int(d)] for d in digits]
     last = words[-1]
     ordinal = _ORDINAL_OF.get(last) or last + "ス"  # サーティーン -> サーティーンス, トゥエンティー -> トゥエンティース
     return "".join(words[:-1]) + ordinal
@@ -225,7 +211,7 @@ def to_katakana(word: str, *, exceptions: bool = True) -> str:
         if ending == "t":
             # n't: the n belongs to the ending (isn't = is + n't). An apostrophe left at the
             # end of the rest (x'n't) is not part of a word.
-            return to_katakana(base[:-1].rstrip("'"), exceptions=exceptions) + "ント"
+            return to_katakana(base[:-1].rstrip("'"), exceptions=exceptions) + _ENDING_KANA["t"]
         return _attach(to_katakana(base, exceptions=exceptions), base, ending)
     if exceptions:
         derived = _derived(lower)
@@ -268,7 +254,9 @@ def _attach(kana: str, base: str, ending: str, *, spelled: bool = False) -> str:
         if not spelled and kana.endswith("ツ"):
             return kana              # content's (コンテンツ already ends in the s sound)
         return kana + "ズ"           # John's, he's, GE's
-    return kana + {"ll": "ル", "re": "ア", "ve": "ブ", "d": "ド", "m": "ム"}[ending]
+    if ending == "t" or not _ENDING_KANA.get(ending):
+        raise KeyError(ending)
+    return kana + _ENDING_KANA[ending]
 
 
 def spell_letters(word: str) -> str:

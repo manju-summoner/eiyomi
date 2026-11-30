@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import re
 
 from .hand_rules import RULES
 from .rules import Rule, RuleSet
@@ -190,3 +191,69 @@ def load_capitals(path: Path | None = None) -> frozenset[str]:
     """The words of exceptions.tsv flagged "capitals": read from the dictionary also when
     written in capitals throughout (JSON)."""
     return frozenset(word for word, _, _, flags in _exception_rows(path) if CAPITALS in flags)
+
+
+# The columns of words.tsv, its tables and the flag of a title read also in lowercase.
+WORD_COLUMNS = ("table", "key", "kana", "flags")
+WORD_TABLES = ("letter", "title", "number", "ordinal", "s_contraction", "apostrophe")
+ANY_CASE = "any case"
+# The numbers of the table number, all of which read_ordinal needs: 0-19, the tens, 100
+# and the scales.
+NUMBERS = tuple(range(20)) + tuple(range(20, 100, 10)) + (100, 1000, 10 ** 6, 10 ** 9)
+
+_NUMBER_KEYS = tuple(str(n) for n in NUMBERS)
+
+
+def load_words(path: Path | None = None) -> dict[str, dict[str, tuple[str, str]]]:
+    """table -> key -> (kana, flags) from words.tsv (table<TAB>key<TAB>kana<TAB>flags; see
+    the top of the file), the rows of each table in the order of the file. The keys of
+    number and ordinal are numbers of NUMBERS, the others lowercase letters a-z. Raises
+    ValueError for a file that does not have the rows read_word needs."""
+    path = path or _DIR / "words.tsv"
+    tables: dict[str, dict[str, tuple[str, str]]] = {t: {} for t in WORD_TABLES}
+    header = True
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\r\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if header:
+                if tuple(cols) != WORD_COLUMNS:
+                    raise ValueError(f"{path}: the first row is not the column names: {line!r}")
+                header = False
+                continue
+            if len(cols) > len(WORD_COLUMNS):
+                raise ValueError(f"{path}: too many columns: {line!r}")
+            cols += [""] * (len(WORD_COLUMNS) - len(cols))
+            table, key, kana, flags = cols
+            if table not in tables:
+                raise ValueError(f"{path}: unknown table {table!r} in {line!r}")
+            rows = tables[table]
+            if not key or key in rows:
+                raise ValueError(f"{path}: a row without a key or with a key given twice: {line!r}")
+            # s_contraction has no kana, nor 's, whose kana follows the last sound.
+            no_kana = table == "s_contraction" or (table == "apostrophe" and key == "s")
+            if (not kana) != no_kana:
+                raise ValueError(f"{path}: a row with a reading where none is expected, or without one: {line!r}")
+            if flags and not (table == "title" and flags == ANY_CASE):
+                raise ValueError(f"{path}: unknown flags {flags!r} in {line!r}")
+            if table in ("number", "ordinal"):
+                if key not in _NUMBER_KEYS:
+                    raise ValueError(f"{path}: the key is not a number of NUMBERS: {line!r}")
+            elif not re.fullmatch(r"[a-z]+", key):
+                # Keys are looked up in lowercase (Mr is mr).
+                raise ValueError(f"{path}: the key is not in lowercase letters a-z: {line!r}")
+            rows[key] = (kana, flags)
+    for table, required in (("letter", "abcdefghijklmnopqrstuvwxyz"),
+                            ("number", _NUMBER_KEYS),
+                            ("apostrophe", ("s", "t"))):
+        missing = [key for key in required if key not in tables[table]]
+        if missing:
+            raise ValueError(f"{path}: {table} has no rows for {', '.join(missing)}")
+    if len(tables["letter"]) != 26:
+        raise ValueError(f"{path}: letter has rows other than a-z")
+    # The ordinal of the last number word is looked up by its kana.
+    if len({kana for kana, _ in tables["number"].values()}) != len(tables["number"]):
+        raise ValueError(f"{path}: number has a kana given twice")
+    return tables

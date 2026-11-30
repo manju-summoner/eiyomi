@@ -1,4 +1,4 @@
-"""The rule format and the rule matcher.
+"""The rule format, the rule matcher and the reader of hand_rules.tsv.
 
 A rule maps a chunk of spelling to phones (see phones.py), on the condition
 that the letters before and after the chunk match the contexts. Contexts are
@@ -19,10 +19,14 @@ Every rule records where it came from in `src`:
   "tuned"     added or changed by hand after measuring on the dev set,
               the loanword list (tools/eiyomi/loanwords.tsv) or a list of
               common English words (NGSL 1.2, not included)
+
+The hand rules are in hand_rules.tsv (see load_rules and the top of the file), which the
+C# version (csharp/Eiyomi/HandRules.cs) reads as well.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 import re
 
 from . import phones as ph
@@ -94,3 +98,48 @@ class RuleSet:
             if rule.matches(text, i):
                 return rule
         return None
+
+
+# The columns of hand_rules.tsv, and the flag of an override rule.
+COLUMNS = ("chunk", "out", "left", "right", "src", "flags", "note")
+OVERRIDE = "override"
+
+
+def load_rules(path: Path) -> list[Rule]:
+    """The rules of a file in the format of hand_rules.tsv, in the order of its rows.
+
+    Lines that are empty or start with "#" are comments. The first other line is the
+    column names (COLUMNS); each row after it is a rule, with its columns separated by
+    tabs (trailing empty columns may be left out). flags is empty or "override".
+    Raises ValueError for a row that is not a valid rule."""
+    rules: list[Rule] = []
+    header = True
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\r\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if header:
+                if tuple(cols) != COLUMNS:
+                    raise ValueError(f"{path}: the first row is not the column names: {line!r}")
+                header = False
+                continue
+            if len(cols) > len(COLUMNS):
+                raise ValueError(f"{path}: too many columns: {line!r}")
+            cols += [""] * (len(COLUMNS) - len(cols))
+            chunk, out, left, right, src, flags, note = cols
+            if not re.fullmatch(r"[a-z]+", chunk):
+                # Rules are matched against the lowercase word.
+                raise ValueError(f"{path}: the chunk is not in lowercase letters a-z: {line!r}")
+            if flags not in ("", OVERRIDE):
+                raise ValueError(f"{path}: unknown flags {flags!r} in {line!r}")
+            try:
+                rules.append(Rule(chunk, out, left=left, right=right, src=src,
+                                  override=flags == OVERRIDE, note=note))
+            except (ValueError, re.error) as e:
+                # An unknown phone or source, or a context that is not a regular expression.
+                raise ValueError(f"{path}: {e} in {line!r}") from e
+    if header:
+        raise ValueError(f"{path}: no column names")
+    return rules

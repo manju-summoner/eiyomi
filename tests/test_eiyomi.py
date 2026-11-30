@@ -131,17 +131,63 @@ class RulesTest(unittest.TestCase):
 
     def test_files_with_crlf_load_the_same(self):
         # A checkout with core.autocrlf turns the data files into CRLF.
-        from eiyomi.engine import load_exceptions
+        from eiyomi.engine import load_exceptions, load_words
+        from eiyomi.rules import load_rules
         src = ROOT / "src" / "eiyomi"
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ("exceptions.tsv", "joint.tsv"):
+            for name in ("exceptions.tsv", "joint.tsv", "hand_rules.tsv", "words.tsv"):
                 text = (src / name).read_text(encoding="utf-8")
                 (Path(tmp) / name).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
             self.assertEqual(load_exceptions(Path(tmp) / "exceptions.tsv"),
                              load_exceptions(src / "exceptions.tsv"))
+            self.assertEqual(load_rules(Path(tmp) / "hand_rules.tsv"), load_rules(src / "hand_rules.tsv"))
+            self.assertEqual(load_words(Path(tmp) / "words.tsv"), load_words(src / "words.tsv"))
             a, b = JointModel.load(Path(tmp) / "joint.tsv"), JointModel.load(src / "joint.tsv")
             self.assertEqual((a.order, a.units, a.counts, a.totals, a.types),
                              (b.order, b.units, b.counts, b.totals, b.types))
+
+    def test_invalid_rule_files_raise(self):
+        from eiyomi.rules import load_rules
+        header = "chunk\tout\tleft\tright\tsrc\tflags\tnote\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rules.tsv"
+            for text in ("a\ta\n",                                   # no column names
+                         header + "a\ta\t\t\tphonics\tbig\n",         # unknown flags
+                         header + "a\ta\t\t\tsomewhere\n",            # unknown source
+                         header + "a\tx\t\t\tphonics\n",              # unknown phone
+                         header + "\ta\t\t\tphonics\n",               # no chunk
+                         header + "Ation\ta\t\t\tphonics\n",          # a chunk not in lowercase
+                         header + "a\ta\t\t\tphonics\t\tnote\textra\n",  # too many columns
+                         header + "a\ta\t[ab\t\tphonics\n"):  # a context that is not a regular expression
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError, msg=text):
+                    load_rules(path)
+            path.write_text("# a comment\n" + header + "a\ta\t\t\tphonics\n" + "e\t\t#C*\t#\ttuned\toverride\n",
+                            encoding="utf-8")
+            self.assertEqual([(r.chunk, r.out, r.left, r.right, r.override) for r in load_rules(path)],
+                             [("a", "a", "", "", False), ("e", "", "#C*", "#", True)])
+
+    def test_invalid_word_files_raise(self):
+        from eiyomi.engine import load_words
+        text = (ROOT / "src" / "eiyomi" / "words.tsv").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "words.tsv"
+            for broken in (text.replace("letter\tz\tゼット\n", ""),          # a letter missing
+                           text.replace("number\t7\tセブン\n", ""),          # a number missing
+                           text + "letter\tz\tゼット\n",                     # a key given twice
+                           text + "colour\tred\tレッド\n",                   # unknown table
+                           text + "title\tmx\tミックス\tsome case\n",        # unknown flags
+                           text + "title\tmx\n",                            # no kana
+                           text + "s_contraction\tthose\tゾーズ\n",          # a kana where none is
+                           text + "ordinal\t21\tトゥエンティーファースト\n",  # not a number word
+                           text + "title\tRev\tレブ\n",                   # a key not in lowercase
+                           text + "number\t1000000000000\tトリリオン\n",   # a number the table does not have
+                           text.replace("number\t7\tセブン\n", "number\t7\tシックス\n"),  # a kana given twice
+                           text.replace("table\tkey\tkana\tflags\n", "")):  # no column names
+                self.assertNotEqual(broken, text)
+                path.write_text(broken, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_words(path)
 
     def test_data_files_have_provenance(self):
         head = default_joint_path().read_text(encoding="utf-8").splitlines()[:6]

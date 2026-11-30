@@ -137,7 +137,7 @@ public sealed class ParityTests(GoldenFixture golden) : IClassFixture<GoldenFixt
         var expected = golden.Rules.EnumerateArray().Select(r =>
             (r[0].GetString()!, r[1].GetString()!, r[2].GetString()!, r[3].GetString()!, r[4].GetBoolean())).ToList();
         var actual = HandRules.All.Select(r => (r.Chunk, r.Out, r.Left, r.Right, r.Override)).ToList();
-        // When this fails, run python csharp/tools/gen_hand_rules.py.
+        // Both read src/eiyomi/hand_rules.tsv: when this fails, the readers of the file differ.
         Assert.Equal(expected, actual);
     }
 

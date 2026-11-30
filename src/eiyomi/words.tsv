@@ -1,0 +1,160 @@
+# Words and their katakana that read_word, spell_letters and read_ordinal use, read by both
+# the Python eiyomi (src/eiyomi/engine.py, load_words) and the C# one
+# (csharp/Eiyomi/WordTables.cs). Hand-written.
+#
+# Columns, separated by tabs (trailing empty columns may be left out):
+#   table  which table the row is in (below)
+#   key    the word or letter, in lowercase letters a-z, or the number (number, ordinal)
+#   kana   its reading
+#   flags  only in title: "any case"
+# A key is given once in each table.
+#
+# Tables:
+#   letter         the name of each letter a-z (spell_letters: HTML -> エイチティーエムエル)
+#   title          titles and common abbreviations read_word reads as words, with or without
+#                  a period (Mr., Dr), only as a whole word (not in MsBuild or timeoutMs).
+#                  They are read only with a capital and the rest in lowercase (ms in "10 ms"
+#                  is milliseconds, MRs merge requests); those flagged "any case" also in
+#                  lowercase (vs, etc, Ver.2.0, ver.1.2). In capitals throughout, they are
+#                  acronyms (MS, DR, VS, ETC, VER).
+#   number         the English number words (read_ordinal): 0-19, the tens 20-90, 100 and
+#                  the scales 1000, 1000000 and 1000000000, in the American way (101 is one
+#                  hundred one). Every one of these numbers has a row, and no other number;
+#                  no two have the same kana (the ordinal is looked up by the kana)
+#   ordinal        the ordinal of the number word of the key (a number of the table number)
+#                  when it is the last word (21st: トゥエンティー + ファースト); a number word
+#                  without a row adds ス (サーティーンス, トゥエンティース)
+#   s_contraction  words that take 's as a contraction of is or has (it's); in capitals
+#                  throughout (IT'S) they are read as words, not spelled. No kana.
+#   apostrophe     the endings after an apostrophe that are read on their own and their kana
+#                  ('ll ル); t is n't (the n belongs to the ending: isn't = is + n't), and s
+#                  has no kana, since its kana follows the last sound (it's イッツ, Ted's
+#                  テッズ, boss's ボスイズ; see _attach in __init__.py). The rows of s and t
+#                  are required.
+
+table	key	kana	flags
+
+letter	a	エー
+letter	b	ビー
+letter	c	シー
+letter	d	ディー
+letter	e	イー
+letter	f	エフ
+letter	g	ジー
+letter	h	エイチ
+letter	i	アイ
+letter	j	ジェー
+letter	k	ケー
+letter	l	エル
+letter	m	エム
+letter	n	エヌ
+letter	o	オー
+letter	p	ピー
+letter	q	キュー
+letter	r	アール
+letter	s	エス
+letter	t	ティー
+letter	u	ユー
+letter	v	ブイ
+letter	w	ダブリュー
+letter	x	エックス
+letter	y	ワイ
+letter	z	ゼット
+
+title	mr	ミスター
+title	mrs	ミセス
+title	ms	ミズ
+title	dr	ドクター
+title	prof	プロフェッサー
+title	jr	ジュニア
+title	sr	シニア
+title	st	セント
+title	vs	バーサス	any case
+title	etc	エトセトラ	any case
+title	ver	バージョン	any case
+
+number	0	ゼロ
+number	1	ワン
+number	2	ツー
+number	3	スリー
+number	4	フォー
+number	5	ファイブ
+number	6	シックス
+number	7	セブン
+number	8	エイト
+number	9	ナイン
+number	10	テン
+number	11	イレブン
+number	12	トゥエルブ
+number	13	サーティーン
+number	14	フォーティーン
+number	15	フィフティーン
+number	16	シックスティーン
+number	17	セブンティーン
+number	18	エイティーン
+number	19	ナインティーン
+number	20	トゥエンティー
+number	30	サーティー
+number	40	フォーティー
+number	50	フィフティー
+number	60	シックスティー
+number	70	セブンティー
+number	80	エイティー
+number	90	ナインティー
+number	100	ハンドレッド
+number	1000	サウザンド
+number	1000000	ミリオン
+number	1000000000	ビリオン
+
+ordinal	0	ゼロス
+ordinal	1	ファースト
+ordinal	2	セカンド
+ordinal	3	サード
+ordinal	4	フォース
+ordinal	5	フィフス
+ordinal	6	シックスス
+ordinal	7	セブンス
+ordinal	8	エイス
+ordinal	9	ナインス
+ordinal	10	テンス
+ordinal	11	イレブンス
+ordinal	12	トゥエルフス
+ordinal	100	ハンドレッドス
+ordinal	1000	サウザンドス
+ordinal	1000000	ミリオンス
+ordinal	1000000000	ビリオンス
+
+s_contraction	it
+s_contraction	what
+s_contraction	that
+s_contraction	let
+s_contraction	there
+s_contraction	here
+s_contraction	where
+s_contraction	how
+s_contraction	when
+s_contraction	why
+s_contraction	who
+s_contraction	he
+s_contraction	she
+s_contraction	one
+s_contraction	this
+s_contraction	everyone
+s_contraction	everybody
+s_contraction	everything
+s_contraction	someone
+s_contraction	somebody
+s_contraction	something
+s_contraction	nobody
+s_contraction	nothing
+s_contraction	anyone
+s_contraction	anybody
+s_contraction	anything
+
+apostrophe	s
+apostrophe	ll	ル
+apostrophe	re	ア
+apostrophe	ve	ブ
+apostrophe	d	ド
+apostrophe	m	ム
+apostrophe	t	ント

@@ -1,0 +1,255 @@
+# Hand-written rules (spelling -> phones), read by both the Python eiyomi (src/eiyomi/rules.py)
+# and the C# one (csharp/Eiyomi/HandRules.cs).
+#
+# Columns, separated by tabs (trailing empty columns may be left out):
+#   chunk  the spelling the rule reads, in lowercase letters a-z
+#   out    its phones, space-separated (see phones.py); empty for a silent chunk
+#   left   the context before the chunk (empty: any)
+#   right  the context after the chunk (empty: any)
+#   src    where the rule came from: phonics, loanword or tuned (see rules.py)
+#   flags  "override": the rule replaces the model's phones of the units it covers
+#   note   why the rule is there (shown by ui.py)
+# Contexts are regular expressions over the lowercase word padded with "#" at both ends,
+# with the macros V (a vowel letter), C (a consonant letter) and E (e, i or y); see rules.py.
+#
+# Longer chunks are tried first; for chunks of the same length, the first rule whose
+# contexts match wins, so specific rules come before general ones.
+# Every letter a-z has a context-free default rule at the end of its group, so
+# the rules alone can convert any word.
+#
+# Left contexts that recur:
+#   #C*                       the chunk is in a word's first syllable (only consonants before it)
+#   V[a-z]*                   there is a vowel letter earlier in the word
+#   (C|#)V                    a single (short) vowel letter after a consonant or the word start
+#   #[bcdfghjklmnpqrstvwxz]+  only consonant letters other than y from the word start
+
+chunk	out	left	right	src	flags	note
+
+# ---- suffixes and long chunks ----
+ation	e : sh o N		s?#	loanword	override	-ation is エーション in established loanwords; the original kanalizer-dataset had エイション
+eation	i e : sh o N		s?#	tuned	override	ea is one unit, so -ation alone never matches in creation (クリエーション)
+eator	i e : t a :		s?#	tuned	override	ea is one unit, so -ator alone never matches in creator (クリエーター)
+ator	e : t a :		s?#	tuned	override	-ator is エーター in established loanwords (エレベーター); the original kanalizer-dataset had エイター
+ates	e : ts	V[a-z]*C	#	tuned	override	plural of -ate as one chunk: the model reads 'tes' with the s unit, so a rule ending at e would leave a t behind
+ate	e : t o	V[a-z]*C	#	tuned	override	unstressed -ate is エート in established loanwords (チョコレート, プライベート); the original kanalizer-dataset had エイト
+x	Q k s	(C|#)V	#	tuned	override	final x after a short vowel is ックス (ボックス, ミックス)
+e		C[aiou][bdgmnptvz]	s?#	tuned	override	magic e: final e after one vowel letter and one consonant is silent (チューブ)
+# A word of one open syllable in -y or -ie has a long vowel (try, die). The consonants
+# leave out y, which is a vowel in such words (style, type). Final e and o are not
+# included: camel-case parts such as Pro, Co, Le and Re keep a short vowel, so the
+# words that need it (be, go) are in the dictionary instead.
+ie	a i	#[bcdfghjklmnpqrstvwxz]	#	tuned	override	die, lie, tie (one consonant only: brie is ブリー)
+y	a i	#[bcdfghjklmnpqrstvwxz]+	#	tuned	override	try, why, sky, dry
+# white + a consonant or o is a compound (whitefield, whitestone, whiteout) or white + ness
+# / n (whiten ホワイトン): the whole of white is ホワイト. Before d, r, y, final s and
+# final st, the e is read with the ending (whited, whiter, whitey, whites, whitest), so
+# only whi is.
+white	h o w a i t o	#	([bcfghjklmnopqtvwxz]|s([^t#]|t[a-z]))	tuned	override	whitefield, whiteboard, whitespace, whiteness (the model reads some ホワイテ or ワイト)
+whitew	h o w a i t o w	#		tuned	override	ew is one unit, so white alone never matches in whitewater (ホワイトウォーター)
+whi	h o w a i	#	t(e|ish)	tuned	override	white and its compounds are ホワイト in the dataset (whitening, whitelist, Whitehouse); the model reads some of them ワイト or ウィット
+ssion	Q sh o N			loanword
+ution	y u : sh o N			loanword
+otion	o : sh o N			loanword
+stion	s ch o N			tuned
+tion	sh o N			phonics
+sion	j o N	[aeiour]		phonics
+sion	sh o N			phonics
+cian	sh a N			phonics
+tial	sh a r			phonics
+cial	sh a r			phonics
+cious	sh a s			phonics
+tious	sh a s			phonics
+ture	ch a :			loanword
+sure	j a :	V		loanword
+ange	e N j	[a-z]	#	tuned
+ought	o : t			phonics
+ough	a f			phonics
+eigh	e i			phonics
+igh	a i			phonics
+ign	a i N		#	phonics
+que	Q k	V	#	phonics
+oung	a N g			phonics
+ouble	a b r u			loanword
+ther	z a :	V		phonics
+ere	i a		#	phonics
+are	e a		#	phonics
+ire	a i a :		#	phonics
+ure	y u a		#	phonics
+ore	o a		#	loanword
+air	e a			phonics
+ear	i a		#	phonics
+ear	a :		C	phonics
+eer	i a			phonics
+oor	o a			phonics
+our	a u a :		#	phonics
+all	o : r			phonics
+alk	o : k			phonics
+ook	u Q k			phonics
+ood	u Q d			phonics
+ind	a i N d		#	phonics
+ild	a i r d		#	phonics
+tch	Q ch			phonics
+dge	Q j			phonics
+sch	s k			phonics
+chr	k r			phonics
+ble	b r u		#	phonics
+ple	p r u		#	phonics
+tle	t r u		#	phonics
+dle	d r u		#	phonics
+gle	g r u		#	phonics
+cle	k r u		#	phonics
+kle	k r u		#	phonics
+zle	z r u		#	phonics
+fle	f r u		#	phonics
+
+# ---- vowel digraphs and r-controlled vowels ----
+ai	e i			phonics
+ay	e i			phonics
+au	o :			phonics
+aw	o :			phonics
+ar	e a		e#	phonics
+ar	a r		[aeiouy]	phonics
+ar	o :	w		phonics
+ar	a :			phonics
+ee	i :			phonics
+ea	e		d	phonics
+ea	i :			phonics
+ei	e i			phonics
+ey	i :		#	phonics
+ey	e i			phonics
+ew	i	#r	r	tuned	override	re + wr (rewrite, rewrap): ew is one unit, and the model read its w (リウライト)
+ew	u :	[rlj]|ch		phonics
+ew	y u :			phonics
+eu	y u :			phonics
+er	e r		[aeiouy]	phonics
+er	a :			phonics
+ie	a i		#	phonics
+ie	i :			phonics
+ir	a i r		[aeiouy]	phonics
+ir	a :			phonics
+oa	o :			phonics
+oo	u :			phonics
+oi	o i			phonics
+oy	o i			phonics
+ou	a u			phonics
+ow	o u	Vd	#	tuned
+ow	o :	(CC|V[a-z]*C)	#	loanword
+ow	a u			phonics
+or	o r		[aeiouy]	phonics
+or	a :	V[a-z]*	#	loanword
+or	o :			phonics
+ue	u :	[rlj]|ch	#	phonics
+ue	y u :		#	phonics
+ui	i	#b		phonics
+ui	u :			phonics
+ur	a r		[aeiouy]	phonics
+ur	a :			phonics
+ye	i e	#		loanword
+
+# ---- consonant digraphs and doubled consonants ----
+ck	Q k			phonics
+ch	Q ch	(C|#)V	#	phonics
+ch	ch			phonics
+sh	Q sh	(C|#)V	#	phonics
+sh	sh			phonics
+ph	f			phonics
+th	s			phonics
+wh	w			phonics
+wr	r	#		phonics
+kn	n	#		phonics
+gn	n	#		phonics
+gh	g	#		phonics
+gh				phonics
+mb	m		#	phonics
+mn	m		#	phonics
+ng	N j		[eiy]	phonics
+ng	N g			phonics
+qu	k u			phonics
+gu	g		[aeiy]	phonics
+ci	sh	V	[aou]	phonics
+ti	sh	[a-z]	a|ou	phonics
+bb	Q b			phonics
+dd	Q d			phonics
+ff	Q f			phonics
+gg	Q g			phonics
+pp	Q p			phonics
+tt	Q t			phonics
+cc	k s		[eiy]	phonics
+cc	Q k			phonics
+ss	Q s	V	V	phonics
+ss	s			phonics
+zz	z			phonics
+ll	r			phonics
+mm	m			phonics
+nn	n			phonics
+rr	r			phonics
+
+# ---- single vowels ----
+a	e :		C(e|es|ed)#	loanword		a_e is エー in established loanwords
+a	e :		C(ia|io)	loanword
+a	e :	#C*	ble#	tuned
+a	y a	#[ckg]	[bcdfgjkmnpqtvxz](C|#)	loanword
+a	o	w		loanword
+a	a			phonics
+e	i :	#C*	#	phonics
+e		V[a-z]*C	#	phonics
+e		VC	s#	phonics
+e	i :		C(e|es)#	phonics
+e	e			phonics
+i	a i		C(e|es|ed)#	phonics
+i	a i	#	[aeou]	phonics
+i	i :	C	#	tuned
+i	i			phonics
+o	o :	#C*	#	phonics
+o	o :		C(e|es|ed)#	phonics
+o	a		ther	tuned
+o	o			phonics
+u	u :	[rljs]|ch|sh	C(e|es|ed)#|#	phonics
+u	y u :		C(e|es|ed)#|#	phonics
+u	u :	[rljs]|ch|sh	C[aeiouy]	phonics
+u	y u :		C[aeiouy]	phonics
+u	u	[pbf]	ll|sh|t#	phonics
+u	a			phonics
+y	a i	#C*	#	phonics
+y	i :		#	phonics
+y	a i		C(e|es|ed)#	phonics
+y	y		[aeiou]	phonics
+y	i			phonics
+
+# ---- single consonants ----
+t	Q t	(C|#)V	#	loanword		geminate after a short vowel at the end
+d	Q d	(C|#)V	#	loanword
+k	Q k	(C|#)V	#	loanword
+p	Q p	(C|#)V	#	loanword
+g	Q g	(C|#)V	#	loanword
+c	Q k	(C|#)V	#	loanword
+x	Q k u s	(C|#)V	#	loanword
+x	z	#		phonics
+x	k s		V	phonics
+x	k u s			phonics
+b	b			phonics
+c	s		[eiy]	phonics
+c	k			phonics
+d	d			phonics
+f	f			phonics
+g	j		[eiy]	phonics
+g	g			phonics
+h		V	C|#	phonics
+h	h			phonics
+j	j			phonics
+k	k			phonics
+l	r			phonics
+m	N		[bp]	phonics
+m	m			phonics
+n	n		[aeiouy]	phonics
+n	N			phonics
+p	p			phonics
+q	k			phonics
+r	r			phonics
+s	z	V	[aeiouy]	phonics
+s	s			phonics
+t	t			phonics
+v	v			phonics
+w		V	C|#	phonics
+w	w			phonics
+z	z			phonics

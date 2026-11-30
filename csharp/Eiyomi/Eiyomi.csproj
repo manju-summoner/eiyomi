@@ -10,9 +10,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The model and the dictionary of the Python version, shared with it. -->
+    <!-- The model, the dictionary, the hand rules and the word tables of the Python version,
+         shared with it. -->
     <EmbeddedResource Include="..\..\src\eiyomi\joint.tsv" LogicalName="Eiyomi.joint.tsv" Link="joint.tsv" />
     <EmbeddedResource Include="..\..\src\eiyomi\exceptions.tsv" LogicalName="Eiyomi.exceptions.tsv" Link="exceptions.tsv" />
+    <EmbeddedResource Include="..\..\src\eiyomi\hand_rules.tsv" LogicalName="Eiyomi.hand_rules.tsv" Link="hand_rules.tsv" />
+    <EmbeddedResource Include="..\..\src\eiyomi\words.tsv" LogicalName="Eiyomi.words.tsv" Link="words.tsv" />
   </ItemGroup>
 
   <ItemGroup>

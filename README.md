@@ -28,7 +28,7 @@ eiyomi.is_title("Mr.")               # True（read_word が敬称・略語とし
 
 ## C# 版
 
-`csharp/Eiyomi` は読みの部分（学習は含みません）を C# に移したライブラリ（.NET 11、依存ライブラリなし）で、Python 版と同じ読みを返します。モデルと例外辞書は、Python 版と同じ `src/eiyomi/joint.tsv`・`exceptions.tsv` を DLL に埋め込みます。
+`csharp/Eiyomi` は読みの部分（学習は含みません）を C# に移したライブラリ（.NET 11、依存ライブラリなし）で、Python 版と同じ読みを返します。モデル・例外辞書・手書きのルール・語の表（文字の読み・敬称・数の読みなど）は、Python 版と同じ `src/eiyomi` の `joint.tsv`・`exceptions.tsv`・`hand_rules.tsv`・`words.tsv` を DLL に埋め込みます。
 
 ```csharp
 using Eiyomi;
@@ -54,7 +54,7 @@ EiyomiReader.IsTitle("Mr.");               // true
 dotnet test csharp/Eiyomi.slnx
 ```
 
-手書きのルール（`src/eiyomi/hand_rules.py`）を変えたら、`python csharp/tools/gen_hand_rules.py` で `csharp/Eiyomi/HandRules.cs` を作り直してください（作り直さないとテストが失敗します）。モデルと例外辞書は同じファイルを使うので、作り直すものはありません。
+ルールや語の表を変えるときは、`src/eiyomi` の TSV（`hand_rules.tsv`・`words.tsv`・`exceptions.tsv`）を直します。Python 版と C# 版は同じファイルを読むので、C# 側で作り直すものはありません（C# 版はビルドし直すと新しいファイルを埋め込みます）。それぞれのファイルの形式は、ファイルの先頭のコメントに書いてあります。
 
 ## 試用ページ
 
