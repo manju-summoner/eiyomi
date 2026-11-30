@@ -16,7 +16,7 @@ import sys
 from urllib.parse import parse_qs, urlparse
 import webbrowser
 
-from . import (ALONE, _capitals_word, _derived, _engine, _exceptions, _letter_a, _plural_base, _read_part,
+from . import (ALONE, _THE, _capitals_word, _derived, _engine, _exceptions, _letter_a, _plural_base, _read_part,
                _spelled_base, _split_ending, _split_words, _title, _title_part, is_acronym, part_positions,
                phones as ph, read_ordinal, read_word, spell_letters, split_words, to_katakana)
 
@@ -28,6 +28,10 @@ _WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
 # _special). ASCII only, as eiyomi reads only A-Z.
 _TOKEN = re.compile(r"(?<![0-9])[0-9](?:[0-9A-Za-z]|['’](?=[0-9A-Za-z])|(?<=[0-9])[.,](?=[0-9]))*"
                     r"|[A-Za-z]+(?:['’][A-Za-z]+)*\.?")
+# What may come between a token and the next one for that to be the next word of
+# read_word (the "apple", the「Apple」): spaces, quote marks and brackets, also full-width
+# ones of Japanese text; not other text (the 日本語 API).
+_NEXT_GAP = re.compile(r"[\s\"'“”‘’()\[\]（）「」『』【】［］]*")
 _SUFFIXES = ("st", "nd", "rd", "th")
 MAX_TEXT = 20_000
 MAX_WORDS = 500
@@ -102,9 +106,48 @@ def _default(part: str, pos: str = ALONE) -> str:
     return _reading(part, True, pos)
 
 
-def _spans(text: str) -> list[tuple[int, int, str]]:
-    """(start, end, token) of the tokens of the text that get a row: words, ordinals,
-    titles and abbreviations."""
+def _article(word: str, next_word: str | None) -> str | None:
+    """read_word's reading of the article the before next_word (ジ or ザ), or None for
+    another word or without a next word."""
+    if word in _THE and next_word is not None:
+        return read_word(word, next_word=next_word)
+    return None
+
+
+def _next_word(token: str) -> str:
+    """The token as the next word of read_word: without the period that ends a sentence,
+    and cut to MAX_WORD as a row is (a cut can leave an apostrophe at the end)."""
+    if _special(token) is not None:
+        return token
+    return token.removesuffix(".")[:MAX_WORD].rstrip("'’")
+
+
+def _cut_short(text: str, whole: str, end: int) -> bool:
+    """Whether a token that ends at end of the text goes on past where the text was cut at
+    MAX_TEXT (whole is the text before the cut), as _replace tells it."""
+    return end == len(text) and re.match(r"[0-9A-Za-z'’]", whole[end:end + 1]) is not None
+
+
+def _following(text: str, whole: str, end: int) -> str | None:
+    """The next word of read_word after a token that ends at end (see _NEXT_GAP), or None.
+    It is looked up only in the text that is converted (up to MAX_TEXT): where the next
+    token ends at the cut and the text goes on with a letter, a digit or an apostrophe
+    (see _cut_short), there is none (not the o of one). A word with a period is whole
+    (the apple.|com)."""
+    m = _TOKEN.match(text, _NEXT_GAP.match(text, end).end())
+    if m is None or (not m.group().endswith(".") and _cut_short(text, whole, m.end())):
+        return None
+    return _next_word(m.group())
+
+
+def _spans(text: str, whole: str | None = None) -> list[tuple[int, int, str, str | None]]:
+    """(start, end, token, next word) of the tokens of the text that get a row (words,
+    ordinals, titles and abbreviations). The next word is that of the article the (see
+    _article), and None for other tokens: it is looked up only for the, as the page
+    converts the whole text at every edit. whole is the text before it was cut at
+    MAX_TEXT (see _following)."""
+    if whole is None:
+        whole = text
     spans = []
     for m in _TOKEN.finditer(text):
         token = m.group()
@@ -114,27 +157,25 @@ def _spans(text: str) -> list[tuple[int, int, str]]:
             # its 0 (the .5th percentile), not an ordinal; after a word it is (No.1st).
             decimal = start > 0 and text[start - 1] == "." and not (start > 1 and text[start - 2].isalnum())
             if not decimal and _special(token) is not None:
-                spans.append((start, m.end(), token))
+                spans.append((start, m.end(), token, None))
                 continue
             # Not an ordinal (1.5th, 1st2, 3GPP's): digits are not read, and the letters
-            # in it are words (the ms of 10ms, GPP's), except an ordinal suffix alone.
-            spans += [(start + w.start(), start + w.end(), w.group()) for w in _WORD.finditer(token)
-                      if w.group().lower() not in _SUFFIXES]
+            # in it are words (the ms of 10ms, GPP's), except an ordinal suffix alone. The
+            # word at the end of the token is followed by the next token (2The Apples).
+            spans += [(start + w.start(), start + w.end(), w.group(),
+                       _following(text, whole, m.end()) if w.end() == len(token) and w.group() in _THE else None)
+                      for w in _WORD.finditer(token) if w.group().lower() not in _SUFFIXES]
             continue
         # An ordinal suffix after other digits (full-width ２１st) is not a word either.
         if token.rstrip(".").lower() in _SUFFIXES and start > 0 and text[start - 1].isdigit():
             continue
         # The period stays only after a title or abbreviation (Mr.); after other words
-        # it ends the sentence.
+        # it ends the sentence, and the next token is not the next word of this sentence.
         if token.endswith(".") and _special(token) is None:
-            token = token[:-1]
-        spans.append((start, start + len(token), token))
+            spans.append((start, m.end() - 1, token[:-1], None))
+            continue
+        spans.append((start, m.end(), token, _following(text, whole, m.end()) if token in _THE else None))
     return spans
-
-
-def _words(text: str) -> list[str]:
-    """The tokens of the text that get a row: words, ordinals, titles and abbreviations."""
-    return [token for _, _, token in _spans(text)]
 
 
 def convert(text: str) -> dict:
@@ -146,19 +187,27 @@ def convert(text: str) -> dict:
     if len(text) > MAX_TEXT:
         notices.append(f"入力が長いので、先頭の {MAX_TEXT:,} 文字だけを変換しています")
         text = text[:MAX_TEXT]
-    spans = _spans(text)
-    words = [token for _, _, token in spans]
-    if len(words) > MAX_WORDS:
+    spans = _spans(text, whole)
+    if len(spans) > MAX_WORDS:
         notices.append(f"語が多いので、先頭の {MAX_WORDS} 語だけを変換しています")
     rows = []
-    for word in words[:MAX_WORDS]:
+    for _, _, word, next_word in spans[:MAX_WORDS]:
         shortened = len(word) > MAX_WORD
         special = _special(word)
         if special is not None:
             kind, kana = special
-            rows.append({"word": word, "shortened": False, "default": kana,
+            rows.append({"word": word, "next": None, "shortened": False, "default": kana,
                          "bare": kana, "dictionary": [],
                          "parts": [word], "acronyms": [], "special": kind})
+            continue
+        # The next word is kept only where it changes the reading (the), so that the rows
+        # of another word are the same row for the page whatever follows them.
+        article = _article(word, next_word)
+        if article is not None:
+            # Read by the next word, not by the dictionary entry (ザ).
+            rows.append({"word": word, "next": next_word, "shortened": False, "default": article,
+                         "bare": _reading(word, False), "dictionary": [],
+                         "parts": [word], "acronyms": [], "special": "冠詞"})
             continue
         # A cut can leave an apostrophe at the end, which is not part of a word.
         word = word[:MAX_WORD].rstrip("'’")
@@ -171,6 +220,7 @@ def convert(text: str) -> dict:
         dictionary = [{"part": hit[0], "kana": hit[1]} for p, q in both if (hit := _dictionary(p, q)) is not None]
         rows.append({
             "word": word,
+            "next": None,
             "shortened": shortened,
             # The same as read_word(word), from the cached readings.
             "default": "".join(_default(p, q) for p, q in both),
@@ -186,7 +236,8 @@ def convert(text: str) -> dict:
     return {"rows": rows, "text": _replace(whole, spans, rows, cut), "notices": notices}
 
 
-def _replace(text: str, spans: list[tuple[int, int, str]], rows: list[dict], cut: int | None = None) -> str:
+def _replace(text: str, spans: list[tuple[int, int, str, str | None]], rows: list[dict],
+             cut: int | None = None) -> str:
     """The text with the token of each row replaced by its default reading ("this is a
     pen" -> "ディス イズ ア ペン"); the rest of the text, the words after the rows and the
     text past MAX_TEXT are kept as they are, as are the letters past MAX_WORD of a word,
@@ -194,7 +245,7 @@ def _replace(text: str, spans: list[tuple[int, int, str]], rows: list[dict], cut
     was cut at MAX_TEXT: a word that goes on past it is kept as it is too."""
     pieces = []
     last = 0
-    for (start, end, _), row in zip(spans, rows):
+    for (start, end, _, _), row in zip(spans, rows):
         if end == cut and re.match(r"[0-9A-Za-z'’]", text[end:end + 1]):
             break
         pieces += [text[last:start], row["default"]]
@@ -210,8 +261,9 @@ def _rule_info(rule) -> dict | None:
             "src": rule.src, "note": rule.note}
 
 
-def explain(word: str) -> dict:
-    """How the model read each camel-case part of a word, unit by unit."""
+def explain(word: str, next_word: str | None = None) -> dict:
+    """How the model read each camel-case part of a word, unit by unit. next_word is the
+    word after it, by which the article the is read (see convert)."""
     engine = _engine()
     special = _special(word)
     if special is not None:
@@ -274,6 +326,16 @@ def explain(word: str) -> dict:
             "fallback": title is None and not ph.compose([p for s in steps for p in s["phones"].split()]),
             "steps": steps,
         })
+    article = _article(word, next_word)
+    if article is not None:
+        # Read by the next word, not by the dictionary entry (ザ); the units are still the
+        # model's reading of the word, which the column without the dictionary shows.
+        try:
+            next_kana = read_word(next_word)
+        except ValueError:
+            next_kana = None
+        parts[0].update(special="冠詞", dictionary=None)
+        return {"word": word, "default": article, "next": {"word": next_word, "kana": next_kana}, "parts": parts}
     return {"word": word,
             "default": "".join(_default(p["part"], q) for p, q in zip(parts, positions)), "parts": parts}
 
@@ -303,11 +365,14 @@ class Handler(BaseHTTPRequestHandler):
             page = PAGE.replace("__MAX_TEXT__", str(MAX_TEXT))
             self._send(200, "text/html; charset=utf-8", page.encode("utf-8"))
         elif url.path == "/api/explain":
-            word = parse_qs(url.query).get("word", [""])[0]
+            query = parse_qs(url.query)
+            word = query.get("word", [""])[0]
+            # The next word of the row (see convert), absent for a row without one.
+            next_word = query.get("next", [None])[0]
             if not (_WORD.fullmatch(word) or _special(word) is not None):
                 self._json({"error": "expected a word of letters A-Z, an ordinal (1st) or a title (Mr.)"}, 400)
             else:
-                self._api(explain, word)
+                self._api(lambda w: explain(w, None if next_word is None else _next_word(next_word)), word)
         else:
             self._send(404, "text/plain; charset=utf-8", b"not found")
 
@@ -574,7 +639,7 @@ function renderTable(data) {
   const box = $("table");
   box.replaceChildren();
   for (const n of data.notices) box.append(el("div", { class: "empty warn" }, n));
-  if (selected !== null && !data.rows.some((row) => row.word === selected)) closeDetail();
+  if (selected !== null && !data.rows.some((row) => rowKey(row) === selected)) closeDetail();
   if (!data.rows.length) {
     box.append(el("div", { class: "empty" }, "英字の語がありません"));
     return;
@@ -592,34 +657,41 @@ function renderTable(data) {
     if (row.shortened) tags.append(el("span", { class: "tag" }, "先頭だけ"));
     if (row.special) tags.append(el("span", { class: "tag" }, row.special));
     tr.append(tags);
-    if (row.word === selected) tr.classList.add("selected");
+    if (rowKey(row) === selected) tr.classList.add("selected");
     // Rows can be reached with Tab and opened with Enter or Space, as well as clicked.
     tr.tabIndex = 0;
-    tr.addEventListener("click", () => select(row.word, tr));
+    tr.addEventListener("click", () => select(row, tr));
     tr.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(row.word, tr); }
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(row, tr); }
     });
     body.append(tr);
   });
   box.append(el("table", {}, el("thead", {}, head), body));
 }
 
-async function select(word, tr) {
-  selected = word;
+// A row is told apart by its word and the next word, by which the is read (the apple, the one).
+function rowKey(row) {
+  return JSON.stringify([row.word, row.next]);
+}
+
+async function select(row, tr) {
+  const key = rowKey(row);
+  selected = key;
   document.querySelectorAll("tbody tr.selected").forEach((r) => r.classList.remove("selected"));
   tr.classList.add("selected");
   let data;
   try {
-    data = await getJson("/api/explain?word=" + encodeURIComponent(word));
+    data = await getJson("/api/explain?word=" + encodeURIComponent(row.word)
+      + (row.next === null ? "" : "&next=" + encodeURIComponent(row.next)));
   } catch (e) {
-    if (selected === word) {
+    if (selected === key) {
       $("detail").hidden = false;
       $("detail").replaceChildren(el("p", { class: "warn" }, "内訳を出せませんでした: " + e.message));
     }
     return;
   }
   // A later click, or an edit that removed the word, wins over this response.
-  if (selected === word) renderDetail(data);
+  if (selected === key) renderDetail(data);
 }
 
 function renderDetail(data) {
@@ -631,7 +703,9 @@ function renderDetail(data) {
     if (data.parts.length > 1) sec.append(el("h3", {}, part.part));
     const facts = el("dl", { class: "facts" });
     const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
-    if (part.special) fact("読み", part.special + "として読みます: " + part.rules);
+    // The article the is read by the next word; the rules give the reading of a title.
+    if (part.special) fact("読み", part.special + "として読みます: " + (data.next ? data.default : part.rules));
+    if (data.next) fact("次の語", data.next.word + (data.next.kana === null ? "（読めない語なので ザ）" : "（" + data.next.kana + "）"));
     if (part.acronym) fact("読み", "頭字語として 1 文字ずつ: " + part.spelled);
     if (part.ending) fact("語尾", part.ending + " を付けて読みます（下の内訳は語尾の前の部分）");
     if (part.dictionary) fact("辞書", (part.dictionary.word === part.part.toLowerCase() ? "" : part.dictionary.word + " → ") + part.dictionary.kana + "（既定の読みはこちら）");

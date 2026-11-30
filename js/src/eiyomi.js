@@ -34,6 +34,9 @@ const PARTS = /(?:[A-Z]+(?:[B-HJ-Z]s(?![a-z])|[AI]s(?![A-Za-z]))|[A-Z]+[SXZ]es(?
 const PLURAL = /^(?:([A-Z]{2,})s|([A-Z]+[SXZ])es)$/;
 const TITLE_TOKEN = /^[A-Za-z]+\.?$/;
 const VOWEL_LETTER = /[aeiouyAEIOUY]/;
+// The article readWord reads by the next word, and the kana a vowel sound begins with.
+const THE = ["the", "The"];
+const VOWEL_KANA = ["ア", "イ", "ウ", "エ", "オ"];
 
 const RULES_CACHE_SIZE = 10_000;
 
@@ -398,13 +401,41 @@ export class Eiyomi {
   }
 
   /**
+   * ジ before a word read from a vowel sound (apple, hour, FBI), ザ otherwise (one, user,
+   * URL; a word readWord does not read, such as 3). The reading tells the sound, not the
+   * spelling, but a word spelled with w or y begins with a consonant even where its reading
+   * begins with イ or ウ (year イヤー, wool ウール).
+   */
+  _theReading(nextWord) {
+    let kana;
+    try {
+      kana = this.readWord(nextWord);
+    } catch (e) {
+      if (e instanceof RangeError) return "ザ";
+      throw e;
+    }
+    return VOWEL_KANA.includes(kana.slice(0, 1)) && !["w", "y"].includes(nextWord.slice(0, 1).toLowerCase()) ? "ジ" : "ザ";
+  }
+
+  /**
    * Split camel case, spell acronyms and convert the other parts. Also takes an ordinal in
    * digits (1st, 22nd, 1,000th: see readOrdinal) and a title or abbreviation in titles,
    * with or without a period (Mr., etc); a period after any other word is not accepted
    * (RangeError), as in toKatakana.
+   *
+   * nextWord is the word after this one in the text, which the article the (or The) is
+   * read by: ジ before a word read from a vowel sound (the apple, the hour), ザ otherwise
+   * and without nextWord (null or undefined). The words of other readings ignore it. It is
+   * an option, as exceptions of toKatakana is, so that readWord can still be given to
+   * words.map, which passes the index after the word. The next word given as the second
+   * argument itself, as in the Python and C# versions, is a TypeError.
    */
-  readWord(word) {
+  readWord(word, options = {}) {
+    if (typeof options === "string") throw new TypeError("give the next word as { nextWord }");
+    const { nextWord = null } = options;
+    if (nextWord !== null) requireString(nextWord);
     requireString(word);
+    if (THE.includes(word) && nextWord !== null) return this._theReading(nextWord);
     const ordinal = this.readOrdinal(word);
     if (ordinal !== null) return ordinal;
     if (TITLE_TOKEN.test(word)) {

@@ -344,7 +344,10 @@ class UiTest(unittest.TestCase):
         self.assertEqual(openai["parts"], ["Open", "AI"])
         self.assertEqual(openai["acronyms"], ["AI"])
         self.assertEqual(openai["default"], eiyomi.read_word("OpenAI"))
-        self.assertEqual(the["dictionary"], [{"part": "the", "kana": "ザ"}])
+        # the before 3 (not a word read_word reads) is ザ, read by the next word.
+        self.assertEqual(the["next"], "3")
+        self.assertEqual(the["dictionary"], [])
+        self.assertEqual(the["special"], "冠詞")
         self.assertEqual(the["default"], "ザ")
         self.assertEqual(the["bare"], eiyomi.to_katakana("the", exceptions=False))
         self.assertEqual(api["bare"], "エーピーアイ")
@@ -382,6 +385,45 @@ class UiTest(unittest.TestCase):
         ends = "pen " + "あ" * (ui.MAX_TEXT - 8) + " pen pen"
         self.assertEqual(ui.convert(ends)["text"], "ペン " + "あ" * (ui.MAX_TEXT - 8) + " ペン pen")
 
+    def test_the_by_next_word(self):
+        from eiyomi import ui
+        # The next word is the next token after spaces, quote marks and brackets; not after
+        # other text, nor after the end of a sentence.
+        text = 'the apple, The one; the "hour" the 8th the 日本語 apple the. apple the 10ms the'
+        rows = [r for r in ui.convert(text)["rows"] if r["word"].lower() == "the"]
+        self.assertEqual([(r["next"], r["default"]) for r in rows],
+                         [("apple", "ジ"), ("one", "ザ"), ("hour", "ジ"), ("8th", "ジ"), (None, "ザ"),
+                          (None, "ザ"), ("10ms", "ザ"), (None, "ザ")])
+        self.assertEqual(rows[0]["special"], "冠詞")
+        # Full-width brackets of Japanese text; the word at the end of a token with digits;
+        # a next word cut to MAX_WORD at an apostrophe.
+        long = "apple" + "x" * (ui.MAX_WORD - 6) + "'s"
+        more = [r for r in ui.convert("the「Apple」2The Apples the " + long)["rows"] if r["word"].lower() == "the"]
+        self.assertEqual([r["default"] for r in more], ["ジ", "ジ", "ジ"])
+        self.assertEqual(rows[4]["dictionary"], [{"part": "the", "kana": "ザ"}])
+        detail = ui.explain("the", "apple")
+        self.assertEqual(detail["default"], "ジ")
+        self.assertEqual(detail["next"], {"word": "apple", "kana": eiyomi.read_word("apple")})
+        self.assertIsNone(ui.explain("the", "3")["next"]["kana"])
+        self.assertEqual(ui.explain("the")["default"], "ザ")
+        # Where the text is cut at MAX_TEXT, the next word is looked up only before the cut:
+        # a next word that goes on past the cut is not one (not the o of one), nor is a
+        # word after the cut.
+        cases = [(" " * (ui.MAX_TEXT - 5) + "the one", None, "ザ", "ザ one"),
+                 (" " * (ui.MAX_TEXT - 4) + "the apple", None, "ザ", "ザ apple"),
+                 (" " * (ui.MAX_TEXT - 4) + "the's apple", None, "ザ", "ザ's apple"),
+                 (" " * (ui.MAX_TEXT - 3) + "theory one", None, "ザ", "theory one"),
+                 (" " * (ui.MAX_TEXT - 9) + "the apple pie", "apple", "ジ", "ジ アップル pie"),
+                 (" " * (ui.MAX_TEXT - 10) + "the apple.com", "apple", "ジ", "ジ アップル.com")]
+        for text, next_word, kana, end in cases:
+            data = ui.convert(text)
+            row = data["rows"][0]
+            self.assertEqual((row["word"], row["next"], row["default"]), ("the", next_word, kana), end)
+            self.assertTrue(data["text"].endswith(" " + end), end)
+        # The converted text reads the by the next word too.
+        self.assertEqual(ui.convert("the apple, the one")["text"],
+                         "ジ " + eiyomi.read_word("apple") + ", ザ " + eiyomi.read_word("one"))
+
     def test_default_reading_is_read_word(self):
         from eiyomi import ui
         rng = random.Random(29)
@@ -389,8 +431,8 @@ class UiTest(unittest.TestCase):
                                                                  "I'll", "OpenAI's", "doesn't", "it’s", "AI's"]
         text = " ".join(rng.choice([w, w.upper(), w.title()]) for w in words)
         for row in ui.convert(text)["rows"]:
-            self.assertEqual(row["default"], eiyomi.read_word(row["word"]), row["word"])
-            detail = ui.explain(row["word"])
+            self.assertEqual(row["default"], eiyomi.read_word(row["word"], row["next"]), row["word"])
+            detail = ui.explain(row["word"], row["next"])
             self.assertEqual(detail["default"], row["default"], row["word"])
             for part in detail["parts"]:
                 self.assertEqual(part["rules"], eiyomi.to_katakana(part["part"], exceptions=False), part["part"])
@@ -449,6 +491,11 @@ class UiTest(unittest.TestCase):
             with urlopen(base + "/api/explain?word=OpenAI", timeout=10) as res:
                 parts = json.loads(res.read().decode("utf-8"))["parts"]
             self.assertEqual([p["part"] for p in parts], ["Open", "AI"])
+            # The next word of a row of the article the (a period that ends a sentence is
+            # dropped, as from the token of a row).
+            with urlopen(base + "/api/explain?word=the&next=apple.", timeout=10) as res:
+                detail = json.loads(res.read().decode("utf-8"))
+            self.assertEqual((detail["default"], detail["next"]["word"]), ("ジ", "apple"))
             for bad in ("/api/explain?word=a1", "/api/explain", "/api/explain?word=%E2%84%AA", "/nothing"):
                 with self.assertRaises(HTTPError, msg=bad) as cm:
                     urlopen(base + bad, timeout=10)
@@ -629,6 +676,25 @@ class WordsTest(unittest.TestCase):
     def test_read_word(self):
         self.assertEqual(eiyomi.read_word("OpenAI"), eiyomi.to_katakana("open") + "エーアイ")
 
+    def test_the_before_next_word(self):
+        # ジ before a vowel sound, which the reading of the next word tells (hour, FBI; not
+        # one, user, URL); a word spelled with w or y begins with a consonant (year イヤー).
+        cases = {"apple": "ジ", "hour": "ジ", "honest": "ジ", "FBI": "ジ", "X": "ジ", "8th": "ジ",
+                 "Apple's": "ジ", "Ubuntu": "ジ", "one": "ザ", "user": "ザ", "URL": "ザ", "European": "ザ",
+                 "year": "ザ", "wool": "ザ", "woman": "ザ", "1st": "ザ", "book": "ザ",
+                 # Words read_word does not read.
+                 "3": "ザ", "": "ザ", "apple.": "ザ"}
+        for next_word, kana in cases.items():
+            self.assertEqual(eiyomi.read_word("the", next_word=next_word), kana, next_word)
+            self.assertEqual(eiyomi.read_word("The", next_word), kana, next_word)
+        # Without the next word, the dictionary reading.
+        self.assertEqual(eiyomi.read_word("the"), "ザ")
+        # THE is an acronym, and other words ignore the next word.
+        self.assertEqual(eiyomi.read_word("THE", "apple"), eiyomi.read_word("THE"))
+        self.assertEqual(eiyomi.read_word("a", "apple"), "ア")
+        with self.assertRaises(TypeError):
+            eiyomi.read_word("the", 1)
+
 
 class OrdinalTitleTest(unittest.TestCase):
     def test_ordinals(self):
@@ -685,9 +751,10 @@ class OrdinalTitleTest(unittest.TestCase):
                          ["Mr.", "Smith", "won", "the", "1st", "prize", "a", "cup", "on", "the", "22nd",
                           "Dr", "Lee", "etc.", "ends"])
         for row in rows:
-            self.assertEqual(row["default"], eiyomi.read_word(row["word"]), row["word"])
+            self.assertEqual(row["default"], eiyomi.read_word(row["word"], row["next"]), row["word"])
         self.assertEqual({r["word"]: r["special"] for r in rows if r["special"]},
-                         {"Mr.": "敬称・略語", "1st": "序数", "22nd": "序数", "Dr": "敬称・略語", "etc.": "敬称・略語"})
+                         {"Mr.": "敬称・略語", "1st": "序数", "22nd": "序数", "Dr": "敬称・略語", "etc.": "敬称・略語",
+                          "the": "冠詞"})
         for token in ["1st", "Mr.", "Dr's", "MrBean", "PlanA", "a"]:
             self.assertEqual(ui.explain(token)["default"], eiyomi.read_word(token), token)
         plan = ui.convert("PlanA")["rows"][0]

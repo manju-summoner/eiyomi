@@ -37,13 +37,13 @@ worker?.addEventListener("error", (ev) => {
   pending.clear();
 });
 
-function ask(type, arg) {
+function ask(type, ...args) {
   // Once loading failed, no answer comes (or only the same error): nothing is sent.
   if (failed) return Promise.reject(new Error("モデルを読み込めませんでした"));
   return new Promise((resolve, reject) => {
     const id = nextId++;
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, type, arg });
+    worker.postMessage({ id, type, args });
   });
 }
 
@@ -105,7 +105,7 @@ function renderTable(data) {
   const box = $("table");
   box.replaceChildren();
   for (const n of data.notices) box.append(el("div", { class: "empty warn" }, n));
-  if (selected !== null && !data.rows.some((row) => row.word === selected)) closeDetail();
+  if (selected !== null && !data.rows.some((row) => rowKey(row) === selected)) closeDetail();
   if (!data.rows.length) {
     box.append(el("div", { class: "empty" }, "英字の語がありません"));
     return;
@@ -123,34 +123,40 @@ function renderTable(data) {
     if (row.shortened) tags.append(el("span", { class: "tag" }, "先頭だけ"));
     if (row.special) tags.append(el("span", { class: "tag" }, row.special));
     tr.append(tags);
-    if (row.word === selected) tr.classList.add("selected");
+    if (rowKey(row) === selected) tr.classList.add("selected");
     // Rows can be reached with Tab and opened with Enter or Space, as well as clicked.
     tr.tabIndex = 0;
-    tr.addEventListener("click", () => select(row.word, tr));
+    tr.addEventListener("click", () => select(row, tr));
     tr.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(row.word, tr); }
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(row, tr); }
     });
     body.append(tr);
   });
   box.append(el("table", {}, el("thead", {}, head), body));
 }
 
-async function select(word, tr) {
-  selected = word;
+// A row is told apart by its word and the next word, by which the is read (the apple, the one).
+function rowKey(row) {
+  return JSON.stringify([row.word, row.next]);
+}
+
+async function select(row, tr) {
+  const key = rowKey(row);
+  selected = key;
   document.querySelectorAll("tbody tr.selected").forEach((r) => r.classList.remove("selected"));
   tr.classList.add("selected");
   let data;
   try {
-    data = await ask("explain", word);
+    data = await ask("explain", row.word, row.next);
   } catch (e) {
-    if (selected === word) {
+    if (selected === key) {
       $("detail").hidden = false;
       $("detail").replaceChildren(el("p", { class: "warn" }, "内訳を出せませんでした: " + e.message));
     }
     return;
   }
   // A later click, or an edit that removed the word, wins over this result.
-  if (selected === word) renderDetail(data);
+  if (selected === key) renderDetail(data);
 }
 
 function renderDetail(data) {
@@ -162,7 +168,9 @@ function renderDetail(data) {
     if (data.parts.length > 1) sec.append(el("h3", {}, part.part));
     const facts = el("dl", { class: "facts" });
     const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
-    if (part.special) fact("読み", part.special + "として読みます: " + part.rules);
+    // The article the is read by the next word; the rules give the reading of a title.
+    if (part.special) fact("読み", part.special + "として読みます: " + (data.next ? data.default : part.rules));
+    if (data.next) fact("次の語", data.next.word + (data.next.kana === null ? "（読めない語なので ザ）" : "（" + data.next.kana + "）"));
     if (part.acronym) fact("読み", "頭字語として 1 文字ずつ: " + part.spelled);
     if (part.ending) fact("語尾", part.ending + " を付けて読みます（下の内訳は語尾の前の部分）");
     if (part.dictionary) fact("辞書", (part.dictionary.word === part.part.toLowerCase() ? "" : part.dictionary.word + " → ") + part.dictionary.kana + "（既定の読みはこちら）");

@@ -422,13 +422,39 @@ def part_positions(parts: list[str]) -> list[str]:
     return [FIRST] + [LATER] * (len(parts) - 1)
 
 
-def read_word(word: str) -> str:
+_THE = frozenset({"the", "The"})
+_VOWEL_KANA = frozenset("アイウエオ")
+
+
+def _the_reading(next_word: str) -> str:
+    """ジ before a word read from a vowel sound (apple, hour, FBI), ザ otherwise (one, user,
+    URL; a word read_word does not read, such as 3). The reading tells the sound, not the
+    spelling, but a word spelled with w or y begins with a consonant even where its reading
+    begins with イ or ウ (year イヤー, wool ウール)."""
+    try:
+        kana = read_word(next_word)
+    except ValueError:
+        return "ザ"
+    if kana[:1] in _VOWEL_KANA and next_word[:1].lower() not in ("w", "y"):
+        return "ジ"
+    return "ザ"
+
+
+def read_word(word: str, next_word: str | None = None) -> str:
     """Split camel case, spell acronyms and convert the other parts.
 
     Also takes an ordinal in digits (1st, 22nd, 1,000th: see read_ordinal) and a title or
     abbreviation in TITLES, with or without a period (Mr., etc); a period after any other
-    word is not accepted (ValueError), as in to_katakana."""
+    word is not accepted (ValueError), as in to_katakana.
+
+    next_word is the word after this one in the text, which the article the (or The) is
+    read by: ジ before a word read from a vowel sound (the apple, the hour), ザ otherwise
+    and without next_word. The words of other readings ignore it."""
+    if next_word is not None and not isinstance(next_word, str):
+        raise TypeError(f"next_word must be a string or None, got {type(next_word).__name__}")
     if isinstance(word, str):
+        if word in _THE and next_word is not None:
+            return _the_reading(next_word)
         ordinal = read_ordinal(word)
         if ordinal is not None:
             return ordinal

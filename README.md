@@ -14,6 +14,7 @@ import eiyomi
 
 eiyomi.to_katakana("station")        # 'ステーション'
 eiyomi.read_word("OpenAI's")         # 'オープンエーアイズ'（キャメルケースを分け、略語は 1 文字ずつ読む）
+eiyomi.read_word("the", "apple")     # 'ジ'（the は次の語で読み分ける）
 eiyomi.read_ordinal("21st")          # 'トゥエンティーファースト'
 eiyomi.split_words("HTMLParser")     # ['HTML', 'Parser']
 eiyomi.is_acronym("HTML")            # True
@@ -23,6 +24,8 @@ eiyomi.is_title("Mr.")               # True（read_word が敬称・略語とし
 
 - `to_katakana` は 1 語（A〜Z と語の中の「'」）を読みます
 - `read_word` は語を分ける・略語を判定する・敬称（Mr.・Dr.・vs. など）を読むところまでまとめて行います
+- `read_word` の 2 番目の引数 `next_word` には、文の中で次に来る語を渡します。the（The）は、次の語の読みが母音（ア・イ・ウ・エ・オ）で始まるとジ（the apple・the hour・the FBI）、それ以外はザ（the one・the user）と読みます。w・y で始まる語（year イヤー・wool ウール）はザです。`next_word` を渡さないときと、次の語が読めない語（数字など）のときはザです。the 以外の語と、すべて大文字の THE（略語として 1 文字ずつ読みます）は、`next_word` を渡しても読みが変わりません
+  - 英語の発音ではなく、次の語のカタカナの読みと綴りで判定するので、英語の the の読み分けと合わない語があります。uranium・ukulele・Uganda は英語では /j/ で始まりますが、読みがウで始まるのでジになります。Ypres・Yvonne は英語では母音で始まりますが、y で始まるのでザになります。数字で始まる語は、序数（the 8th はエイスなのでジ、the 1st はファーストなのでザ）のほかは読めない語なので、ザになります（the 8GB）
 
 インストールせずに使うときは、`src` を `sys.path` に入れてください。pip では `pip install <このフォルダー>` でインストールできます。
 
@@ -36,6 +39,7 @@ using Eiyomi;
 EiyomiReader.ToKatakana("station");        // "ステーション"
 EiyomiReader.ToKatakana("station", exceptions: false);  // 例外辞書を使わない
 EiyomiReader.ReadWord("OpenAI's");         // "オープンエーアイズ"
+EiyomiReader.ReadWord("the", "apple");     // "ジ"（nextWord: 次の語）
 EiyomiReader.ReadOrdinal("21st");          // "トゥエンティーファースト"（序数でなければ null）
 EiyomiReader.SplitWords("HTMLParser");     // ["HTML", "Parser"]
 EiyomiReader.IsAcronym("HTML");            // true
@@ -67,6 +71,7 @@ const eiyomi = await loadEiyomi();       // モデル・例外辞書・ルール
 eiyomi.toKatakana("station");            // "ステーション"
 eiyomi.toKatakana("station", { exceptions: false });  // 例外辞書を使わない
 eiyomi.readWord("OpenAI's");             // "オープンエーアイズ"
+eiyomi.readWord("the", { nextWord: "apple" });  // "ジ"（nextWord: 次の語）
 eiyomi.readOrdinal("21st");              // "トゥエンティーファースト"（序数でなければ null）
 eiyomi.splitWords("HTMLParser");         // ["HTML", "Parser"]
 eiyomi.isAcronym("HTML");                // true
@@ -102,7 +107,7 @@ cd src
 python -m eiyomi.ui [--port N] [--no-browser]
 ```
 
-ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが grapheme ごとにどう読んだかを見られます。「変換後のテキスト」の欄には、入力した文の語を既定の読みに置き換えたもの（this is a pen → ディス イズ ア ペン）が出ます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。
+ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが grapheme ごとにどう読んだかを見られます。「変換後のテキスト」の欄には、入力した文の語を既定の読みに置き換えたもの（this is a pen → ディス イズ ア ペン）が出ます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。the は、空白・引用符・括弧（全角の（）「」『』【】［］も含む）だけを挟んで続く語を次の語として読み分けます（文末のピリオドの後の語や、日本語などを挟んだ語は次の語にしません）。
 
 ## テスト
 

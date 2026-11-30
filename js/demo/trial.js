@@ -12,6 +12,14 @@ const WHOLE_WORD = /^[A-Za-z]+(?:['’][A-Za-z]+)*$/;
 // the period after it, which is kept only for a title or abbreviation (Mr., etc.; see
 // special). ASCII only, as eiyomi reads only A-Z.
 const TOKEN = /(?<![0-9])[0-9](?:[0-9A-Za-z]|['’](?=[0-9A-Za-z])|(?<=[0-9])[.,](?=[0-9]))*|[A-Za-z]+(?:['’][A-Za-z]+)*\.?/g;
+// What may come between a token and the next one for that to be the next word of readWord
+// (the "apple", the「Apple」): spaces (str.isspace() of Python), quote marks and brackets,
+// also full-width ones of Japanese text; not other text (the 日本語 API).
+const NEXT_GAP = /[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"'“”‘’()[\]（）「」『』【】［］]*/y;
+// TOKEN at a given place (lastIndex) of the text.
+const TOKEN_AT = new RegExp(TOKEN.source, "y");
+// The article readWord reads by the next word.
+const THE = ["the", "The"];
 const SUFFIXES = ["st", "nd", "rd", "th"];
 // str.isdigit() of Python: Nd, and the digits that are not decimal (superscripts, circled digits).
 const DIGIT = /^[\p{Nd}\u{B2}-\u{B3}\u{B9}\u{1369}-\u{1371}\u{19DA}\u{2070}\u{2074}-\u{2079}\u{2080}-\u{2089}\u{2460}-\u{2468}\u{2474}-\u{247C}\u{2488}-\u{2490}\u{24EA}\u{24F5}-\u{24FD}\u{24FF}\u{2776}-\u{277E}\u{2780}-\u{2788}\u{278A}-\u{2792}\u{10A40}-\u{10A43}\u{10E60}-\u{10E68}\u{11052}-\u{1105A}\u{1F100}-\u{1F10A}]$/u;
@@ -49,6 +57,12 @@ function cut(text, max) {
 }
 
 const stripApostrophes = (s) => s.replace(/['’]+$/, "");
+
+/**
+ * Whether a token that ends at end of the text goes on past where the text was cut at
+ * MAX_TEXT (whole is the text before the cut), as replace tells it.
+ */
+const cutShort = (text, whole, end) => end === text.length && /^[0-9A-Za-z'’]/.test(whole.slice(end, end + 1));
 
 /** The demo's readings of texts and words with an Eiyomi (see eiyomi.js). */
 export class Trial {
@@ -136,8 +150,48 @@ export class Trial {
     return this.reading(part, true, pos);
   }
 
-  /** [start, end, token] of the tokens of the text that get a row: words, ordinals, titles and abbreviations. */
-  spans(text) {
+  /**
+   * readWord's reading of the article the before nextWord (ジ or ザ), or null for another
+   * word or without a next word.
+   */
+  article(word, nextWord) {
+    if (THE.includes(word) && nextWord !== null) return this.eiyomi.readWord(word, { nextWord });
+    return null;
+  }
+
+  /**
+   * The token as the next word of readWord: without the period that ends a sentence, and
+   * cut to MAX_WORD as a row is (a cut can leave an apostrophe at the end).
+   */
+  nextWord(token) {
+    if (this.special(token) !== null) return token;
+    return stripApostrophes((token.endsWith(".") ? token.slice(0, -1) : token).slice(0, MAX_WORD));
+  }
+
+  /**
+   * The next word of readWord after a token that ends at end (see NEXT_GAP), or null. It
+   * is looked up only in the text that is converted (up to MAX_TEXT): where the next token
+   * ends at the cut and the text goes on with a letter, a digit or an apostrophe (see
+   * cutShort), there is none (not the o of one). A word with a period is whole (the
+   * apple.|com).
+   */
+  following(text, whole, end) {
+    NEXT_GAP.lastIndex = end;
+    NEXT_GAP.exec(text);
+    TOKEN_AT.lastIndex = NEXT_GAP.lastIndex;
+    const m = TOKEN_AT.exec(text);
+    if (m === null || (!m[0].endsWith(".") && cutShort(text, whole, TOKEN_AT.lastIndex))) return null;
+    return this.nextWord(m[0]);
+  }
+
+  /**
+   * [start, end, token, next word] of the tokens of the text that get a row (words,
+   * ordinals, titles and abbreviations). The next word is that of the article the (see
+   * article), and null for other tokens: it is looked up only for the, as the page
+   * converts the whole text at every edit. whole is the text before it was cut at
+   * MAX_TEXT (see following).
+   */
+  spans(text, whole = text) {
     const spans = [];
     for (const m of text.matchAll(TOKEN)) {
       let token = m[0];
@@ -149,22 +203,30 @@ export class Trial {
         const beforeThat = before === null ? null : charBefore(text, before.start);
         const decimal = before !== null && before.ch === "." && !(beforeThat !== null && ALNUM.test(beforeThat.ch));
         if (!decimal && this.special(token) !== null) {
-          spans.push([start, start + token.length, token]);
+          spans.push([start, start + token.length, token, null]);
           continue;
         }
         // Not an ordinal (1.5th, 1st2, 3GPP's): digits are not read, and the letters in it
-        // are words (the ms of 10ms, GPP's), except an ordinal suffix alone.
+        // are words (the ms of 10ms, GPP's), except an ordinal suffix alone. The word at the
+        // end of the token is followed by the next token (2The Apples).
         for (const w of token.matchAll(WORD)) {
-          if (!SUFFIXES.includes(w[0].toLowerCase())) spans.push([start + w.index, start + w.index + w[0].length, w[0]]);
+          if (SUFFIXES.includes(w[0].toLowerCase())) continue;
+          const end = w.index + w[0].length;
+          const next = end === token.length && THE.includes(w[0]) ? this.following(text, whole, start + token.length) : null;
+          spans.push([start + w.index, start + end, w[0], next]);
         }
         continue;
       }
       // An ordinal suffix after other digits (full-width ２１st) is not a word either.
       if (SUFFIXES.includes(token.replace(/\.+$/, "").toLowerCase()) && before !== null && DIGIT.test(before.ch)) continue;
       // The period stays only after a title or abbreviation (Mr.); after other words it
-      // ends the sentence.
-      if (token.endsWith(".") && this.special(token) === null) token = token.slice(0, -1);
-      spans.push([start, start + token.length, token]);
+      // ends the sentence, and the next token is not the next word of this sentence.
+      if (token.endsWith(".") && this.special(token) === null) {
+        token = token.slice(0, -1);
+        spans.push([start, start + token.length, token, null]);
+        continue;
+      }
+      spans.push([start, start + token.length, token, THE.includes(token) ? this.following(text, whole, start + token.length) : null]);
     }
     return spans;
   }
@@ -183,15 +245,26 @@ export class Trial {
       notices.push(`入力が長いので、先頭の ${MAX_TEXT.toLocaleString("en-US")} 文字だけを変換しています`);
       text = limited.text;
     }
-    const spans = this.spans(text);
+    const spans = this.spans(text, whole);
     if (spans.length > MAX_WORDS) notices.push(`語が多いので、先頭の ${MAX_WORDS} 語だけを変換しています`);
     const rows = [];
-    for (let [, , word] of spans.slice(0, MAX_WORDS)) {
+    for (let [, , word, nextWord] of spans.slice(0, MAX_WORDS)) {
       const shortened = word.length > MAX_WORD;
       const special = this.special(word);
       if (special !== null) {
         const [kind, kana] = special;
-        rows.push({ word, shortened: false, default: kana, bare: kana, dictionary: [], parts: [word], acronyms: [], special: kind });
+        rows.push({ word, next: null, shortened: false, default: kana, bare: kana, dictionary: [], parts: [word], acronyms: [], special: kind });
+        continue;
+      }
+      // The next word is kept only where it changes the reading (the), so that the rows of
+      // another word are the same row for the page whatever follows them.
+      const article = this.article(word, nextWord);
+      if (article !== null) {
+        // Read by the next word, not by the dictionary entry (ザ).
+        rows.push({
+          word, next: nextWord, shortened: false, default: article, bare: this.reading(word, false),
+          dictionary: [], parts: [word], acronyms: [], special: "冠詞",
+        });
         continue;
       }
       // A cut can leave an apostrophe at the end, which is not part of a word.
@@ -208,6 +281,7 @@ export class Trial {
       });
       rows.push({
         word,
+        next: null,
         shortened,
         // The same as readWord(word), from the cached readings.
         default: parts.map((p, k) => this.defaultReading(p, positions[k])).join(""),
@@ -222,8 +296,11 @@ export class Trial {
     return { rows, text: replace(whole, spans, rows, limited.cut ? text.length : null), notices };
   }
 
-  /** How the model read each camel-case part of a word, unit by unit. */
-  explain(word) {
+  /**
+   * How the model read each camel-case part of a word, unit by unit. nextWord is the word
+   * after it, by which the article the is read (see convert).
+   */
+  explain(word, nextWord = null) {
     const e = this.eiyomi;
     const special = this.special(word);
     if (special !== null) {
@@ -289,6 +366,21 @@ export class Trial {
         steps,
       };
     });
+    const article = this.article(word, nextWord);
+    if (article !== null) {
+      // Read by the next word, not by the dictionary entry (ザ); the units are still the
+      // model's reading of the word, which the column without the dictionary shows.
+      let nextKana;
+      try {
+        nextKana = e.readWord(nextWord);
+      } catch (err) {
+        if (!(err instanceof RangeError)) throw err;
+        nextKana = null;
+      }
+      parts[0].special = "冠詞";
+      parts[0].dictionary = null;
+      return { word, default: article, next: { word: nextWord, kana: nextKana }, parts };
+    }
     return { word, default: parts.map((p, k) => this.defaultReading(p.part, positions[k])).join(""), parts };
   }
 }

@@ -3,10 +3,11 @@ demo page (js/test/trial.test.js) to compare against.
 
     python js/test/golden_trial.py OUT.json
 
-Writes {"convert": [[text, convert(text)], ...], "explain": [[word, explain(word)], ...],
-"rules": [[chunk, out, left, right, override, src, note], ...]}: the texts are those of the
-tests of ui.py, texts of random words, words with apostrophes, numbers and characters other
-than ASCII, and texts at the limits; explain is run for every word that gets a row. The
+Writes {"convert": [[text, convert(text)], ...], "explain": [[[word, next], explain(word,
+next)], ...], "rules": [[chunk, out, left, right, override, src, note], ...]}: the texts are
+those of the tests of ui.py, texts of random words, words with apostrophes, numbers and
+characters other than ASCII, the article the before various next words, and texts at the
+limits; explain is run for every word that gets a row, with the next word of the row. The
 rules are the hand rules with the columns the detail shows (src/eiyomi/hand_rules.tsv, which
 the JavaScript version reads as well).
 """
@@ -46,6 +47,19 @@ def texts() -> list[str]:
         "rock'n'roll O'Brien's wouldn't've x'n't isn't'n't it’s IT’S NASA'S WE'VE DEVELOPER'S",
         "²st ³rd ①st 𝟏st 𝟏.5th a𝟏.5th 𝟏𝟐3rd ½th Ⅻth 一st a.1st 1.1st 1,00th 0001st",
         "tabs\tand\nnewlines\r\nand  spaces, “quotes” — dashes – and… ellipses",
+        # The article the, read by the next word (see test_the_by_next_word of the tests).
+        'the apple, The one; the "hour" the 8th the 日本語 apple the. apple the 10ms the',
+        "the「Apple」2The Apples the " + "apple" + "x" * (ui.MAX_WORD - 6) + "'s",
+        "the FBI the X the URL the user the year the wool the Ubuntu the European the 1st the Mr. the etc. the THE",
+        "the　apple the apple the apple the\x1capple the\x85apple the﻿apple the—apple the-apple",
+        "the（apple）the【apple】the『apple』the［apple］the 'apple' the ‘apple’ the “apple” the (apple) the [apple]",
+        "The Apple's the apple's the apple. the Hour. the doesn't the a the I the A the 3GPP the .5th the 1.5th",
+        " " * (ui.MAX_TEXT - 5) + "the one", " " * (ui.MAX_TEXT - 4) + "the apple", " " * (ui.MAX_TEXT - 3) + "theory one",
+        " " * (ui.MAX_TEXT - 4) + "the. apple", " " * (ui.MAX_TEXT - 5) + "2The「Apple」",
+        " " * (ui.MAX_TEXT - 4) + "the's apple", " " * (ui.MAX_TEXT - 9) + "the apple pie",
+        " " * (ui.MAX_TEXT - 7) + "the 1,000th", " " * (ui.MAX_TEXT - 5) + "the「apple」",
+        " " * (ui.MAX_TEXT - 10) + "the apple.com", " " * (ui.MAX_TEXT - 8) + "the end.Next",
+        " " * (ui.MAX_TEXT - 6) + "the L'Oreal",
         "", " ", "日本語だけ", "1" * 50, "a" * 250 + "'s", "b" + "a" * 199 + "'s", "x" * 199 + "'s",
         "pen " * (ui.MAX_WORDS + 2),
         "a" * (ui.MAX_TEXT + 5),
@@ -80,11 +94,13 @@ def main() -> None:
         data = ui.convert(text)
         converted.append([text, data])
         for row in data["rows"]:
-            if row["word"] not in explained:
-                explained[row["word"]] = ui.explain(row["word"])
+            key = (row["word"], row["next"])
+            if key not in explained:
+                explained[key] = ui.explain(*key)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         rules = [[r.chunk, r.out, r.left, r.right, r.override, r.src, r.note] for r in RULES]
-        json.dump({"convert": converted, "explain": list(explained.items()), "rules": rules}, f, ensure_ascii=False)
+        json.dump({"convert": converted, "explain": [[list(k), v] for k, v in explained.items()], "rules": rules}, f,
+                  ensure_ascii=False)
 
 
 if __name__ == "__main__":

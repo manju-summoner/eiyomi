@@ -16,6 +16,42 @@ public sealed class EiyomiReaderTests
     [InlineData("It's", "イッツ")]
     public void ReadWord(string word, string expected) => Assert.Equal(expected, EiyomiReader.ReadWord(word));
 
+    // The same cases as test_the_before_next_word of the Python tests.
+    [Theory]
+    [InlineData("apple", "ジ")]
+    [InlineData("hour", "ジ")]
+    [InlineData("honest", "ジ")]
+    [InlineData("FBI", "ジ")]
+    [InlineData("X", "ジ")]
+    [InlineData("8th", "ジ")]
+    [InlineData("Apple's", "ジ")]
+    [InlineData("Ubuntu", "ジ")]
+    [InlineData("one", "ザ")]
+    [InlineData("user", "ザ")]
+    [InlineData("URL", "ザ")]
+    [InlineData("European", "ザ")]
+    [InlineData("year", "ザ")]
+    [InlineData("wool", "ザ")]
+    [InlineData("woman", "ザ")]
+    [InlineData("1st", "ザ")]
+    [InlineData("book", "ザ")]
+    [InlineData("3", "ザ")]
+    [InlineData("", "ザ")]
+    [InlineData("apple.", "ザ")]
+    public void TheBeforeNextWord(string nextWord, string expected)
+    {
+        Assert.Equal(expected, EiyomiReader.ReadWord("the", nextWord));
+        Assert.Equal(expected, EiyomiReader.ReadWord("The", nextWord: nextWord));
+    }
+
+    [Fact]
+    public void NextWordOfOtherWords()
+    {
+        Assert.Equal("ザ", EiyomiReader.ReadWord("the"));
+        Assert.Equal(EiyomiReader.ReadWord("THE"), EiyomiReader.ReadWord("THE", "apple"));
+        Assert.Equal("ア", EiyomiReader.ReadWord("a", "apple"));
+    }
+
     [Fact]
     public void Examples()
     {

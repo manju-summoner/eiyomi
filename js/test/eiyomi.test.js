@@ -16,6 +16,7 @@ const eiyomi = await loadEiyomi();
 test("the examples of the README", () => {
   assert.equal(eiyomi.toKatakana("station"), "ステーション");
   assert.equal(eiyomi.readWord("OpenAI's"), "オープンエーアイズ");
+  assert.equal(eiyomi.readWord("the", { nextWord: "apple" }), "ジ");
   assert.equal(eiyomi.readOrdinal("21st"), "トゥエンティーファースト");
   assert.deepEqual(eiyomi.splitWords("HTMLParser"), ["HTML", "Parser"]);
   assert.equal(eiyomi.isAcronym("HTML"), true);
@@ -23,6 +24,35 @@ test("the examples of the README", () => {
   assert.equal(eiyomi.isTitle("Mr."), true);
   assert.equal(eiyomi.titles.mr, "ミスター");
   assert.ok(Object.isFrozen(eiyomi.titles));
+});
+
+// The same cases as test_the_before_next_word of the Python tests.
+test("the article the is read by the next word", () => {
+  // ジ before a vowel sound, which the reading of the next word tells (hour, FBI; not one,
+  // user, URL); a word spelled with w or y begins with a consonant (year イヤー).
+  const cases = {
+    apple: "ジ", hour: "ジ", honest: "ジ", FBI: "ジ", X: "ジ", "8th": "ジ", "Apple's": "ジ", Ubuntu: "ジ",
+    one: "ザ", user: "ザ", URL: "ザ", European: "ザ", year: "ザ", wool: "ザ", woman: "ザ", "1st": "ザ", book: "ザ",
+    // Words readWord does not read.
+    3: "ザ", "": "ザ", "apple.": "ザ",
+  };
+  for (const [next, kana] of Object.entries(cases)) {
+    assert.equal(eiyomi.readWord("the", { nextWord: next }), kana, next);
+    assert.equal(eiyomi.readWord("The", { nextWord: next }), kana, next);
+  }
+  // Without the next word, the dictionary reading.
+  assert.equal(eiyomi.readWord("the"), "ザ");
+  assert.equal(eiyomi.readWord("the", {}), "ザ");
+  assert.equal(eiyomi.readWord("the", { nextWord: null }), "ザ");
+  assert.equal(eiyomi.readWord("the", { nextWord: undefined }), "ザ");
+  // THE is an acronym, and other words ignore the next word.
+  assert.equal(eiyomi.readWord("THE", { nextWord: "apple" }), eiyomi.readWord("THE"));
+  assert.equal(eiyomi.readWord("a", { nextWord: "apple" }), "ア");
+  assert.throws(() => eiyomi.readWord("the", { nextWord: 1 }), TypeError);
+  // The next word is an option, not the second argument as in the Python and C# versions.
+  assert.throws(() => eiyomi.readWord("the", "apple"), TypeError);
+  // readWord can be given to map, which passes the index after the word.
+  assert.deepEqual(["the", "apple"].map(eiyomi.readWord, eiyomi), ["ザ", eiyomi.readWord("apple")]);
 });
 
 test("the dictionary can be skipped", () => {

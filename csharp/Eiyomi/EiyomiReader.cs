@@ -43,7 +43,7 @@ public static class EiyomiReader
     private static Dictionary<char, string> LetterNames => Words.LetterNames;
 
     /// <summary>
-    /// Titles and common abbreviations that <see cref="ReadWord"/> reads as words, with or
+    /// Titles and common abbreviations that <see cref="ReadWord(string)"/> reads as words, with or
     /// without a period (Mr., Dr), only as a whole word (not in MsBuild or timeoutMs). Titles
     /// are read only with a capital and the rest in lowercase; those flagged "any case" in
     /// src/eiyomi/words.tsv (vs, etc and ver) also in lowercase. In capitals throughout, they
@@ -222,7 +222,7 @@ public static class EiyomiReader
     }
 
     /// <summary>
-    /// Whether <see cref="ReadWord"/> reads the word as a title or abbreviation in
+    /// Whether <see cref="ReadWord(string)"/> reads the word as a title or abbreviation in
     /// <see cref="Titles"/> (Mr, Mr., etc; not mr, MR or MRs).
     /// </summary>
     /// <exception cref="ArgumentNullException">word is null.</exception>
@@ -476,7 +476,7 @@ public static class EiyomiReader
     /// Whether to read the word letter by letter: one letter, all capitals, or no vowel letter.
     /// </summary>
     /// <remarks>
-    /// A word with an apostrophe is not (DON'T); <see cref="ReadWord"/> judges the part before
+    /// A word with an apostrophe is not (DON'T); <see cref="ReadWord(string)"/> judges the part before
     /// it. Nor is a in lowercase, which as a word is the article (ア); a capital A is the
     /// letter. ReadWord reads a word in capitals throughout that the dictionary flags
     /// "capitals" as a word all the same (JSON ジェイソン).
@@ -603,6 +603,28 @@ public static class EiyomiReader
         return ToKatakana(part, exceptions);
     }
 
+    // ジ before a word read from a vowel sound (apple, hour, FBI), ザ otherwise (one, user,
+    // URL; a word ReadWord does not read, such as 3). The reading tells the sound, not the
+    // spelling, but a word spelled with w or y begins with a consonant even where its reading
+    // begins with イ or ウ (year イヤー, wool ウール).
+    private static string TheReading(string nextWord)
+    {
+        string kana;
+        try
+        {
+            kana = ReadWord(nextWord);
+        }
+        catch (ArgumentException)
+        {
+            return "ザ";
+        }
+        return kana.Length > 0 && "アイウエオ".Contains(kana[0]) && char.ToLowerInvariant(nextWord[0]) is not ('w' or 'y')
+            ? "ジ"
+            : "ザ";
+    }
+
+    // An overload rather than an optional parameter, so that ReadWord stays a
+    // Func<string, string> (Eiyomi.Benchmarks passes it as one).
     /// <summary>
     /// Split camel case, spell acronyms and convert the other parts.
     /// </summary>
@@ -610,12 +632,32 @@ public static class EiyomiReader
     /// Also takes an ordinal in digits (1st, 22nd, 1,000th: see <see cref="ReadOrdinal"/>)
     /// and a title or abbreviation in <see cref="Titles"/>, with or without a period (Mr.,
     /// etc); a period after any other word is not accepted, as in <see cref="ToKatakana"/>.
+    /// The article the is read ザ; <see cref="ReadWord(string, string?)"/> reads it by the
+    /// next word.
     /// </remarks>
     /// <exception cref="ArgumentException">word is not a word of letters A-Z (with ' inside), an ordinal or a title.</exception>
     /// <exception cref="ArgumentNullException">word is null.</exception>
-    public static string ReadWord(string word)
+    public static string ReadWord(string word) => ReadWord(word, null);
+
+    /// <summary>
+    /// <see cref="ReadWord(string)"/>, reading the article the (or The) by the next word in
+    /// the text.
+    /// </summary>
+    /// <param name="word">The word to read.</param>
+    /// <param name="nextWord">
+    /// The word after this one in the text: the is ジ before a word read from a vowel sound
+    /// (the apple, the hour), ザ otherwise and when it is null. The words of other readings
+    /// ignore it.
+    /// </param>
+    /// <exception cref="ArgumentException">word is not a word of letters A-Z (with ' inside), an ordinal or a title.</exception>
+    /// <exception cref="ArgumentNullException">word is null.</exception>
+    public static string ReadWord(string word, string? nextWord)
     {
         ArgumentNullException.ThrowIfNull(word);
+        if (word is "the" or "The" && nextWord is not null)
+        {
+            return TheReading(nextWord);
+        }
         if (ReadOrdinal(word) is { } ordinal)
         {
             return ordinal;

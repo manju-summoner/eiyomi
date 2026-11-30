@@ -40,9 +40,12 @@ test("the demo page shows what the Python trial page shows", async () => {
   for (const [text, data] of want.convert) {
     assert.deepEqual(trial.convert(text), data, `convert(${JSON.stringify(text.slice(0, 80))})`);
   }
-  for (const [word, data] of want.explain) {
-    assert.deepEqual(trial.explain(word), data, `explain(${JSON.stringify(word)})`);
+  for (const [[word, next], data] of want.explain) {
+    assert.deepEqual(trial.explain(word, next), data, `explain(${JSON.stringify(word)}, ${JSON.stringify(next)})`);
   }
+  // Rows of the article the read by the next word, both ジ and ザ, are among those compared.
+  const the = want.convert.flatMap(([, data]) => data.rows).filter((row) => row.next !== null);
+  assert.ok(the.some((row) => row.default === "ジ") && the.some((row) => row.default === "ザ"));
 });
 
 test("the converted text replaces the words by their readings", async () => {
