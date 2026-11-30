@@ -73,7 +73,7 @@ tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
 <main>
   <h1>eiyomi</h1>
   <p class="lead">英語の綴りからカタカナの読みを返します（JavaScript 版。変換はすべてブラウザーの中で行います）。英字の並びを 1 語として、語ごとに辞書ありと辞書なしの読みを並べます。行をクリックすると、モデルが綴りの単位ごとにどう読んだかを表示します。</p>
-  <textarea id="text" spellcheck="false" placeholder="英文を入力（例: OpenAI released GPT and YouTube API）">This library can convert English text into Japanese Katakana.</textarea>
+  <textarea id="text" spellcheck="false" placeholder="英文を入力（例: This library can convert English text into Japanese Katakana.）">This library can convert English text into Japanese Katakana.</textarea>
   <div class="card output">
     <div class="output-head"><span>変換後のテキスト（語を既定の読みに置き換えたもの）</span><button id="copy" type="button">コピー</button></div>
     <div id="converted"></div>
