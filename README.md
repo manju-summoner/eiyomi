@@ -54,7 +54,46 @@ EiyomiReader.IsTitle("Mr.");               // true
 dotnet test csharp/Eiyomi.slnx
 ```
 
-ルールや語の表を変えるときは、`src/eiyomi` の TSV（`hand_rules.tsv`・`words.tsv`・`exceptions.tsv`）を直します。Python 版と C# 版は同じファイルを読むので、C# 側で作り直すものはありません（C# 版はビルドし直すと新しいファイルを埋め込みます）。それぞれのファイルの形式は、ファイルの先頭のコメントに書いてあります。
+ルールや語の表を変えるときは、`src/eiyomi` の TSV（`hand_rules.tsv`・`words.tsv`・`exceptions.tsv`）を直します。Python 版・C# 版・JavaScript 版は同じファイルを読むので、C# 側・JavaScript 側で作り直すものはありません（C# 版はビルドし直すと新しいファイルを埋め込みます）。それぞれのファイルの形式は、ファイルの先頭のコメントに書いてあります。
+
+## JavaScript 版
+
+`js` は読みの部分（学習は含みません）を JavaScript に移したライブラリ（ES Module、依存ライブラリなし）で、Python 版と同じ読みを返します。Node.js（18 以降を想定。確かめたのは 22）とブラウザーで動きます。モデル・例外辞書・手書きのルール・語の表は、Python 版と同じ `src/eiyomi` の `joint.tsv`・`exceptions.tsv`・`hand_rules.tsv`・`words.tsv` を読み込みます。
+
+```js
+import { loadEiyomi } from "./js/src/eiyomi.js";
+
+const eiyomi = await loadEiyomi();       // モデル・例外辞書・ルール・語の表を読み込む
+eiyomi.toKatakana("station");            // "ステーション"
+eiyomi.toKatakana("station", { exceptions: false });  // 例外辞書を使わない
+eiyomi.readWord("OpenAI's");             // "オープンエーアイズ"
+eiyomi.readOrdinal("21st");              // "トゥエンティーファースト"（序数でなければ null）
+eiyomi.splitWords("HTMLParser");         // ["HTML", "Parser"]
+eiyomi.isAcronym("HTML");                // true
+eiyomi.spellLetters("HTML");             // "エイチティーエムエル"
+eiyomi.isTitle("Mr.");                   // true
+eiyomi.titles.mr;                        // "ミスター"（敬称・略語の表）
+```
+
+- `loadEiyomi()` は、モジュールの場所から見た `../../src/eiyomi/` のファイルを、Node.js ではファイルから、ブラウザーでは `fetch` で読み込みます（1 秒弱。ブラウザーではダウンロードの時間が加わります）。別の場所に置くときは `loadEiyomi({ jointUrl, exceptionsUrl, handRulesUrl, wordsUrl })` で場所を指定するか（URL。Node.js ではファイルのパスも指定でき、相対パスはカレントディレクトリから見たものになります）、ファイルの中身を `createEiyomi({ joint, exceptions, handRules, words })` に渡します
+- Python 版で `ValueError` になる入力は `RangeError`、文字列でない値は `TypeError` になります
+
+テストは C# 版と同じく、Python 版（`csharp/Eiyomi.Tests/golden.py`）が出した約 22 万語の読みと突き合わせます。デモページ（`js/demo`）の表示も、Python 版の試用ページ（`src/eiyomi/ui.py`）の結果と突き合わせます。環境変数（`EIYOMI_PYTHON`・`EIYOMI_GOLDEN_QUICK`・`EIYOMI_GOLDEN_FILE`）は C# 版と同じです。全件で 11 分ほどかかります（Python 版の読みの書き出しを含みます）。
+
+```
+cd js
+npm test
+```
+
+### デモページ
+
+`js/demo` は、試用ページ（次の節）と同じ画面で、変換をすべてブラウザーの中で行うページです（変換は Web Worker で行うので、長い文を変換している間も入力できます）。サーバーは静的なファイルを配信するだけでよく、モデルなどを `../../src/eiyomi/` から読み込むので、リポジトリのフォルダーをルートにして配信します（ファイルを直接開くと、ES Module とモデルを読み込めないので動きません）。
+
+```
+python -m http.server 8000
+```
+
+として、ブラウザーで `http://localhost:8000/js/demo/` を開きます。GitHub Pages でリポジトリのルートを公開しても同じ配置になるので動くはずです（確かめてはいません）。
 
 ## 試用ページ
 
@@ -63,7 +102,7 @@ cd src
 python -m eiyomi.ui [--port N] [--no-browser]
 ```
 
-ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが grapheme ごとにどう読んだかを見られます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。
+ブラウザーで、語ごとに辞書あり・辞書なしの読みを比べられます。行をクリックすると、モデルが grapheme ごとにどう読んだかを見られます。「変換後のテキスト」の欄には、入力した文の語を既定の読みに置き換えたもの（this is a pen → ディス イズ ア ペン）が出ます（標準ライブラリだけで動き、127.0.0.1 で待ち受けます）。
 
 ## テスト
 

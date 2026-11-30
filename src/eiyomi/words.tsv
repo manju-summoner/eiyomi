@@ -1,6 +1,6 @@
-# Words and their katakana that read_word, spell_letters and read_ordinal use, read by both
-# the Python eiyomi (src/eiyomi/engine.py, load_words) and the C# one
-# (csharp/Eiyomi/WordTables.cs). Hand-written.
+# Words and their katakana that read_word, spell_letters and read_ordinal use, read by
+# the Python eiyomi (src/eiyomi/engine.py, load_words), the C# one
+# (csharp/Eiyomi/WordTables.cs) and the JavaScript one (js/src/words.js). Hand-written.
 #
 # Columns, separated by tabs (trailing empty columns may be left out):
 #   table  which table the row is in (below)

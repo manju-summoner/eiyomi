@@ -102,9 +102,10 @@ def _default(part: str, pos: str = ALONE) -> str:
     return _reading(part, True, pos)
 
 
-def _words(text: str) -> list[str]:
-    """The tokens of the text that get a row: words, ordinals, titles and abbreviations."""
-    words = []
+def _spans(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, token) of the tokens of the text that get a row: words, ordinals,
+    titles and abbreviations."""
+    spans = []
     for m in _TOKEN.finditer(text):
         token = m.group()
         start = m.start()
@@ -113,11 +114,12 @@ def _words(text: str) -> list[str]:
             # its 0 (the .5th percentile), not an ordinal; after a word it is (No.1st).
             decimal = start > 0 and text[start - 1] == "." and not (start > 1 and text[start - 2].isalnum())
             if not decimal and _special(token) is not None:
-                words.append(token)
+                spans.append((start, m.end(), token))
                 continue
             # Not an ordinal (1.5th, 1st2, 3GPP's): digits are not read, and the letters
             # in it are words (the ms of 10ms, GPP's), except an ordinal suffix alone.
-            words += [w for w in _WORD.findall(token) if w.lower() not in _SUFFIXES]
+            spans += [(start + w.start(), start + w.end(), w.group()) for w in _WORD.finditer(token)
+                      if w.group().lower() not in _SUFFIXES]
             continue
         # An ordinal suffix after other digits (full-width ２１st) is not a word either.
         if token.rstrip(".").lower() in _SUFFIXES and start > 0 and text[start - 1].isdigit():
@@ -126,19 +128,28 @@ def _words(text: str) -> list[str]:
         # it ends the sentence.
         if token.endswith(".") and _special(token) is None:
             token = token[:-1]
-        words.append(token)
-    return words
+        spans.append((start, start + len(token), token))
+    return spans
+
+
+def _words(text: str) -> list[str]:
+    """The tokens of the text that get a row: words, ordinals, titles and abbreviations."""
+    return [token for _, _, token in _spans(text)]
 
 
 def convert(text: str) -> dict:
-    """One row per word in the text, with notices of what was left out."""
+    """One row per word in the text, the text with the words replaced by their default
+    readings ("text"), and notices of what was left out."""
     notices = []
+    # The converted text keeps what is past the limit, unconverted.
+    whole = text
     if len(text) > MAX_TEXT:
         notices.append(f"入力が長いので、先頭の {MAX_TEXT:,} 文字だけを変換しています")
         text = text[:MAX_TEXT]
-    words = _words(text)
+    spans = _spans(text)
+    words = [token for _, _, token in spans]
     if len(words) > MAX_WORDS:
-        notices.append(f"語が多いので、先頭の {MAX_WORDS} 語だけを表示しています")
+        notices.append(f"語が多いので、先頭の {MAX_WORDS} 語だけを変換しています")
     rows = []
     for word in words[:MAX_WORDS]:
         shortened = len(word) > MAX_WORD
@@ -171,7 +182,25 @@ def convert(text: str) -> dict:
         })
     if any(row["shortened"] for row in rows):
         notices.append(f"{MAX_WORD} 文字を超える語は、先頭の {MAX_WORD} 文字だけを読んでいます")
-    return {"rows": rows, "notices": notices}
+    cut = len(text) if len(whole) > MAX_TEXT else None
+    return {"rows": rows, "text": _replace(whole, spans, rows, cut), "notices": notices}
+
+
+def _replace(text: str, spans: list[tuple[int, int, str]], rows: list[dict], cut: int | None = None) -> str:
+    """The text with the token of each row replaced by its default reading ("this is a
+    pen" -> "ディス イズ ア ペン"); the rest of the text, the words after the rows and the
+    text past MAX_TEXT are kept as they are, as are the letters past MAX_WORD of a word,
+    which are not read (the row's word is the part that is read). cut is where the text
+    was cut at MAX_TEXT: a word that goes on past it is kept as it is too."""
+    pieces = []
+    last = 0
+    for (start, end, _), row in zip(spans, rows):
+        if end == cut and re.match(r"[0-9A-Za-z'’]", text[end:end + 1]):
+            break
+        pieces += [text[last:start], row["default"]]
+        last = start + len(row["word"])
+    pieces.append(text[last:])
+    return "".join(pieces)
 
 
 def _rule_info(rule) -> dict | None:
@@ -321,7 +350,10 @@ class Handler(BaseHTTPRequestHandler):
         self._json(data)
 
     def _json(self, data: dict, status: int = 200) -> None:
-        self._send(status, "application/json; charset=utf-8", json.dumps(data, ensure_ascii=False).encode("utf-8"))
+        # The converted text keeps the input as it is, which may have a lone surrogate
+        # (JSON accepts "\ud800"): it cannot be encoded in UTF-8, so it becomes "?".
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8", "replace")
+        self._send(status, "application/json; charset=utf-8", body)
 
     def _send(self, status: int, content_type: str, body: bytes) -> None:
         self.send_response(status)
@@ -434,6 +466,14 @@ tr.covered td.how { background: var(--override); color: var(--override-text); op
 tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
 .note { color: var(--muted); font-size: 12px; white-space: normal; }
 .warn { color: var(--unseen-text); font-size: 13px; }
+.output { margin: 10px 0; padding: 10px 12px; }
+.output-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.output-head button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.output-head button:hover:enabled { border-color: var(--accent); }
+.output-head button:disabled { opacity: .5; cursor: default; }
+#converted { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
 </style>
 </head>
 <body>
@@ -441,6 +481,10 @@ tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
   <h1>eiyomi</h1>
   <p class="lead">英語の綴りからカタカナの読みを返します。英字の並びを 1 語として、語ごとに辞書ありと辞書なしの読みを並べます。行をクリックすると、モデルが綴りの単位ごとにどう読んだかを表示します。</p>
   <textarea id="text" spellcheck="false" placeholder="英文を入力（例: OpenAI released GPT and YouTube API）">OpenAI released GPT and YouTube API for station creators</textarea>
+  <div class="card output">
+    <div class="output-head"><span>変換後のテキスト（語を既定の読みに置き換えたもの）</span><button id="copy" type="button">コピー</button></div>
+    <div id="converted"></div>
+  </div>
   <div class="legend">
     <span><span class="swatch" style="background:var(--diff)"></span>既定の読みと違う</span>
     <span>既定の読みは辞書あり</span>
@@ -481,24 +525,43 @@ async function getJson(url, options) {
 
 async function refresh() {
   const mine = ++seq;
+  const text = $("text").value;
+  // Past the limit is enough for the server to say the text was cut, and keeps a huge
+  // paste under the request size limit. slice counts UTF-16 units and the server counts
+  // characters, so twice the limit still holds MAX_TEXT + 1 characters.
+  let sent = text.slice(0, 2 * MAX_TEXT + 2);
+  // Not between the two halves of a surrogate pair, which would each become "?".
+  if (sent.length < text.length && /[\ud800-\udbff]$/.test(sent)) sent = sent.slice(0, -1);
   let data;
   try {
     data = await getJson("/api/convert", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      // Past the limit is enough for the server to say the text was cut, and keeps a huge
-      // paste under the request size limit. slice counts UTF-16 units and the server counts
-      // characters, so twice the limit still holds MAX_TEXT + 1 characters.
-      body: JSON.stringify({ text: $("text").value.slice(0, 2 * MAX_TEXT + 2) }),
+      body: JSON.stringify({ text: sent }),
     });
   } catch (e) {
     if (mine === seq) {
       closeDetail();
+      $("converted").textContent = "";
       $("table").replaceChildren(el("div", { class: "empty warn" }, "変換できませんでした: " + e.message));
     }
     return;
   }
   if (mine !== seq) return;
+  // The text that was not sent is kept unconverted, as the server keeps what is past MAX_TEXT.
+  $("converted").textContent = data.text + text.slice(sent.length);
+  $("copy").disabled = false;
   renderTable(data);
+}
+
+async function copyConverted() {
+  const button = $("copy");
+  try {
+    await navigator.clipboard.writeText($("converted").textContent);
+    button.textContent = "コピーしました";
+  } catch (e) {
+    button.textContent = "コピーできませんでした";
+  }
+  setTimeout(() => { button.textContent = "コピー"; }, 1500);
 }
 
 function closeDetail() {
@@ -599,7 +662,16 @@ function renderDetail(data) {
   }
 }
 
-$("text").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 150); });
+$("text").addEventListener("input", () => {
+  // The converted text shown is of the text before the edit until the new one comes, and
+  // a conversion of the text before the edit that ends meanwhile is not shown.
+  seq++;
+  $("copy").disabled = true;
+  clearTimeout(timer);
+  timer = setTimeout(refresh, 150);
+});
+$("copy").addEventListener("click", copyConverted);
+$("copy").disabled = true;
 refresh();
 </script>
 </body>

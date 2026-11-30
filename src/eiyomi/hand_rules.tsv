@@ -1,5 +1,5 @@
-# Hand-written rules (spelling -> phones), read by both the Python eiyomi (src/eiyomi/rules.py)
-# and the C# one (csharp/Eiyomi/HandRules.cs).
+# Hand-written rules (spelling -> phones), read by the Python eiyomi (src/eiyomi/rules.py),
+# the C# one (csharp/Eiyomi/HandRules.cs) and the JavaScript one (js/src/rules.js).
 #
 # Columns, separated by tabs (trailing empty columns may be left out):
 #   chunk  the spelling the rule reads, in lowercase letters a-z

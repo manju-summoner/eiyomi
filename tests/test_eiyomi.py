@@ -356,6 +356,32 @@ class UiTest(unittest.TestCase):
         self.assertTrue(long["rows"][0]["shortened"])
         self.assertEqual(len(long["notices"]), 1)
 
+    def test_converted_text(self):
+        from eiyomi import ui
+        self.assertEqual(ui.convert("this is a pen")["text"], "ディス イズ ア ペン")
+        # Each word is replaced by the reading of its row; the rest of the text is kept: the
+        # period after a word other than a title, digits, and what gets no row (the th of
+        # 1.5th, the st after full-width digits).
+        data = ui.convert("これはpenです。Mr. Smith's 1st prize, 10ms of 3GPP's 1.5th!\n  OpenAI ２１st")
+        self.assertEqual(data["text"], "これはペンです。ミスター スミスズ ファースト プライズ, 10エムエス オブ 3ジーピーピーズ 1.5th!\n"
+                         "  オープンエーアイ ２１st")
+        self.assertEqual(ui.convert("No.1st and .5th")["text"], "ノー.ファースト アンド .5th")
+        self.assertEqual(ui.convert("")["text"], "")
+        self.assertEqual(ui.convert("日本語だけ")["text"], "日本語だけ")
+        # The words after the rows (MAX_WORDS) are left as they are.
+        many = ui.convert("pen " * (ui.MAX_WORDS + 2))["text"]
+        self.assertEqual(many, "ペン " * ui.MAX_WORDS + "pen pen ")
+        # So are the text past MAX_TEXT and the letters past MAX_WORD of a word.
+        long = "pen " + "あ" * ui.MAX_TEXT + "。pen"
+        self.assertEqual(ui.convert(long)["text"], "ペン " + "あ" * ui.MAX_TEXT + "。pen")
+        data = ui.convert("x" * ui.MAX_WORD + "abc pen")
+        self.assertEqual(data["text"], data["rows"][0]["default"] + "abc ペン")
+        # A word that goes on past MAX_TEXT is not converted in part.
+        cut = "pen " + "あ" * (ui.MAX_TEXT - 6) + " station pen"
+        self.assertEqual(ui.convert(cut)["text"], "ペン " + "あ" * (ui.MAX_TEXT - 6) + " station pen")
+        ends = "pen " + "あ" * (ui.MAX_TEXT - 8) + " pen pen"
+        self.assertEqual(ui.convert(ends)["text"], "ペン " + "あ" * (ui.MAX_TEXT - 8) + " ペン pen")
+
     def test_default_reading_is_read_word(self):
         from eiyomi import ui
         rng = random.Random(29)
@@ -415,6 +441,8 @@ class UiTest(unittest.TestCase):
                 self.assertIn("<title>eiyomi</title>", res.read().decode("utf-8"))
             rows = post("station ステーション")["rows"]
             self.assertEqual([(r["word"], r["default"]) for r in rows], [("station", "ステーション")])
+            # A lone surrogate, which JSON accepts, comes back in the converted text as "?".
+            self.assertEqual(post(body=b'{"text": "\\ud800 pen"}')["text"], "? ペン")
             # Longer than the request line limit of http.server (65,536 bytes) as a query string.
             rows = post("日本語" * 3000 + " station")["rows"]
             self.assertEqual([r["word"] for r in rows], ["station"])

@@ -34,7 +34,8 @@ __all__ = ["to_katakana", "split_words", "is_acronym", "spell_letters", "read_wo
 
 # A word: letters, with apostrophes inside (it's, don't, Anthropic's). ’ is read as '.
 _WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
-# The tables of words.tsv (letter names, titles, number words...), shared with the C# version.
+# The tables of words.tsv (letter names, titles, number words...), shared with the C# and
+# JavaScript versions.
 _WORDS = load_words()
 
 # Endings after an apostrophe that are read on their own (see _attach), with their kana

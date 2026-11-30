@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eiyomi</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e2e2e0;
+  --accent: #2f6fde; --diff: #fff1cc; --diff-text: #7a5300; --select: #e8f0fe;
+  --override: #e5f4ea; --override-text: #1d6b39; --unseen: #fde8e8; --unseen-text: #9b1c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18181a; --panel: #222225; --text: #ececee; --muted: #9a9aa2; --line: #36363a;
+    --accent: #7aa7ff; --diff: #4a3b12; --diff-text: #ffd779; --select: #2a3550;
+    --override: #1e3b2a; --override-text: #8fe0ad; --unseen: #4a2222; --unseen-text: #ffb4b4;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 14px; font-size: 13px; }
+textarea { width: 100%; min-height: 84px; padding: 10px 12px; font: inherit; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; color: var(--muted); font-size: 12px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--select); }
+tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+tbody tr.selected { background: var(--select); box-shadow: inset 3px 0 0 var(--accent); }
+td.word { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+td.default { font-weight: 600; }
+/* A very long word (up to 200 letters) wraps instead of pushing the other columns away. */
+td { max-width: 22em; white-space: normal; overflow-wrap: anywhere; }
+td.tags { white-space: normal; min-width: 140px; }
+td.diff { background: var(--diff); color: var(--diff-text); }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line);
+  color: var(--muted); margin-right: 4px; }
+.empty { padding: 18px; color: var(--muted); }
+#detail { margin-top: 16px; padding: 14px 16px; }
+#detail h2 { font-size: 16px; margin: 0 0 8px; }
+.part { margin: 12px 0 4px; }
+.part h3 { font-size: 14px; margin: 0 0 6px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; margin-bottom: 8px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.units td { font-size: 13px; vertical-align: top; }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+tr.override td.how { background: var(--override); color: var(--override-text); }
+tr.covered td.how { background: var(--override); color: var(--override-text); opacity: .75; }
+tr.unseen td.how { background: var(--unseen); color: var(--unseen-text); }
+.note { color: var(--muted); font-size: 12px; white-space: normal; }
+.warn { color: var(--unseen-text); font-size: 13px; }
+.output { margin: 10px 0; padding: 10px 12px; }
+.output-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.output-head button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.output-head button:hover:enabled { border-color: var(--accent); }
+.output-head button:disabled { opacity: .5; cursor: default; }
+#converted { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>eiyomi</h1>
+  <p class="lead">英語の綴りからカタカナの読みを返します（JavaScript 版。変換はすべてブラウザーの中で行います）。英字の並びを 1 語として、語ごとに辞書ありと辞書なしの読みを並べます。行をクリックすると、モデルが綴りの単位ごとにどう読んだかを表示します。</p>
+  <textarea id="text" spellcheck="false" placeholder="英文を入力（例: OpenAI released GPT and YouTube API）">OpenAI released GPT and YouTube API for station creators</textarea>
+  <div class="card output">
+    <div class="output-head"><span>変換後のテキスト（語を既定の読みに置き換えたもの）</span><button id="copy" type="button">コピー</button></div>
+    <div id="converted"></div>
+  </div>
+  <div class="legend">
+    <span><span class="swatch" style="background:var(--diff)"></span>既定の読みと違う</span>
+    <span>既定の読みは辞書あり</span>
+  </div>
+  <div class="card"><div id="table"><div class="empty">モデルを読み込んでいます…</div></div></div>
+  <div id="detail" class="card" hidden></div>
+</main>
+<script>
+// A module script does not run from a file:// URL, so app.js cannot say why nothing loads.
+if (location.protocol === "file:") {
+  document.getElementById("table").innerHTML = '<div class="empty warn">ファイルを直接開くと動きません。リポジトリのフォルダーで python -m http.server を実行して、http://localhost:8000/js/demo/ を開いてください。</div>';
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

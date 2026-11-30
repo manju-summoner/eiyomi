@@ -21,7 +21,7 @@ Every rule records where it came from in `src`:
               common English words (NGSL 1.2, not included)
 
 The hand rules are in hand_rules.tsv (see load_rules and the top of the file), which the
-C# version (csharp/Eiyomi/HandRules.cs) reads as well.
+C# version (csharp/Eiyomi/HandRules.cs) and the JavaScript one (js/src/rules.js) read as well.
 """
 from __future__ import annotations
 
